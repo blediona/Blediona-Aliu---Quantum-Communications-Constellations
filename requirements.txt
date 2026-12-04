@@ -4,3 +4,4 @@ matplotlib
 sgp4
 networkx
 seaborn
+numba
