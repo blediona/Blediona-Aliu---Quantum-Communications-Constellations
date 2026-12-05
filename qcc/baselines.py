@@ -1,9 +1,10 @@
-"""Algoritmet baze per krahasim: Random Search dhe shuma e peshuar me greedy.
+"""Algoritmet baze per krahasim.
 
-Te dy perdorin Evaluator per numerimin e vleresimeve,
-arkivin Pareto dhe regjistrimin e hypervolume-it.
+Random Search, shuma e peshuar me greedy, NSGA-II, MOEA/D dhe MHACO.
+Te gjitha perdorin Evaluator per buxhetin, arkivin dhe historine e HV.
 """
 import numpy as np
+import pygmo as pg
 
 from .evaluator import penalized
 from .operators import LB, UB, Space
@@ -57,3 +58,112 @@ def run_ws_greedy(ev, rng, n_weights=10, n_try=10):
 
                     if gy < gx:
                         x, gx = y, gy
+
+
+POP = 100
+
+
+class _PgProblem:
+    """Problemi per pygmo: dy objektiva te denuar dhe 10 variabla te plota."""
+
+    def __init__(self, ev):
+        self.ev = ev
+
+    def __deepcopy__(self, memo):
+        # Kopjet e problemit ndajne te njejtin numerues dhe arkiv.
+        return self
+
+    def fitness(self, x):
+        f, _ = self.ev.evaluate(list(x))
+        return penalized(f)
+
+    def get_bounds(self):
+        return (LB.tolist(), UB.tolist())
+
+    def get_nobj(self):
+        return 2
+
+    def get_nix(self):
+        return 10
+
+
+class _PgRelaxed(_PgProblem):
+    """Relaksim i vazhdueshem per MOEA/D.
+
+    Variablat diskrete rrumbullakohen para vleresimit.
+    """
+
+    def fitness(self, x):
+        x = np.array(x)
+        x[10:] = np.clip(np.rint(x[10:]), LB[10:], UB[10:])
+        f, _ = self.ev.evaluate(x.tolist())
+        return penalized(f)
+
+    def get_bounds(self):
+        lb, ub = LB.copy(), UB.copy()
+        lb[10:] -= 0.499
+        ub[10:] += 0.499
+        return (lb.tolist(), ub.tolist())
+
+    def get_nix(self):
+        return 0
+
+
+def _run_pg(ev, rng, make_algo, relaxed=False):
+    seed = int(rng.integers(1, 2 ** 31 - 1))
+    prob = pg.problem(_PgRelaxed(ev) if relaxed else _PgProblem(ev))
+    gens = ev.budget // POP - 1
+    algo = pg.algorithm(make_algo(gens, seed))
+    pop = pg.population(prob, POP, seed=seed)
+    algo.evolve(pop)
+
+
+def run_nsga2(ev, rng):
+    _run_pg(
+        ev, rng,
+        lambda g, s: pg.nsga2(
+            gen=g,
+            cr=0.95,
+            eta_c=10.0,
+            m=1.0 / 20,
+            eta_m=50.0,
+            seed=s,
+        ),
+    )
+
+
+def run_moead(ev, rng):
+    _run_pg(
+        ev, rng,
+        lambda g, s: pg.moead(
+            gen=g,
+            weight_generation="grid",
+            decomposition="tchebycheff",
+            neighbours=20,
+            CR=1.0,
+            F=0.5,
+            eta_m=20.0,
+            realb=0.9,
+            limit=2,
+            preserve_diversity=True,
+            seed=s,
+        ),
+        relaxed=True,
+    )
+
+
+def run_mhaco(ev, rng):
+    _run_pg(
+        ev, rng,
+        lambda g, s: pg.maco(
+            gen=g,
+            ker=63,
+            q=1.0,
+            threshold=1,
+            n_gen_mark=7,
+            evalstop=100000,
+            focus=0.0,
+            memory=False,
+            seed=s,
+        ),
+    )
