@@ -5,3 +5,6 @@ results/*
 !results/tables/
 results/tables/*
 !results/tables/verify_fast_udp.json
+env/
+tools/micromamba.exe
+tools/mamba_root/
