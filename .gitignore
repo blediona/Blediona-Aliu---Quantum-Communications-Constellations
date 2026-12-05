@@ -1,4 +1,7 @@
 .venv/
 __pycache__/
 *.pkl
-results/
+results/*
+!results/tables/
+results/tables/*
+!results/tables/verify_fast_udp.json
