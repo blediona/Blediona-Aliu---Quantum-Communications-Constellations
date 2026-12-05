@@ -1,6 +1,6 @@
 """Algoritmet baze per krahasim.
 
-Random Search, shuma e peshuar me greedy, NSGA-II, MOEA/D dhe MHACO.
+Random Search, shuma e peshuar me greedy, NSGA-II, MOEA/D, MHACO dhe SMS-EMOA.
 Te gjitha perdorin Evaluator per buxhetin, arkivin dhe historine e HV.
 """
 import numpy as np
@@ -8,6 +8,7 @@ import pygmo as pg
 
 from .evaluator import penalized
 from .operators import LB, UB, Space
+from .pareto import contributions
 
 
 def run_random(ev, rng):
@@ -167,3 +168,42 @@ def run_mhaco(ev, rng):
             seed=s,
         ),
     )
+
+
+def run_sms_emoa(ev, rng):
+    """SMS-EMOA me skemen (mu + 1).
+
+    Krijon nje pasardhes ne cdo hap dhe largon individin
+    me kontributin me te vogel ne HV nga fronti i fundit.
+    """
+    sp = Space(ev.fast)
+    X = [sp.random_uniform(rng) for _ in range(POP)]
+    F = [penalized(ev.evaluate(x.tolist())[0]) for x in X]
+
+    while not ev.exhausted:
+        i, j = rng.choice(len(X), 2, replace=False)
+        c = sp.standard_variation(X[i], X[j], rng)
+
+        X.append(c)
+        F.append(penalized(ev.evaluate(c.tolist())[0]))
+
+        Fa = np.array(F)
+        fronts = pg.fast_non_dominated_sorting(Fa)[0]
+        last = np.array(fronts[-1])
+
+        if len(last) == 1:
+            worst = last[0]
+        else:
+            order = last[np.lexsort((Fa[last, 1], Fa[last, 0]))]
+            P = Fa[order]
+
+            # Reference dinamike per perzgjedhjen brenda popullates.
+            ref = (
+                P[:, 0].max() + 1.0,
+                P[:, 1].max() + 1.0,
+            )
+            contrib = contributions(P, ref)
+            worst = order[int(np.argmin(contrib))]
+
+        X.pop(worst)
+        F.pop(worst)
