@@ -47,6 +47,18 @@ def hv2d(F, ref=REF):
     return float(np.sum((nxt - P[:, 0]) * (ref[1] - P[:, 1])))
 
 
+def contributions(P, ref=REF):
+    """Kontributi ekskluziv ne HV i pikave te nje fronti te renditur.
+
+    Pikat duhet te jene jo-te-dominuara dhe te renditura sipas f1 rrites.
+    Kompleksiteti: O(n).
+    """
+    P = np.asarray(P, dtype=float)
+    nxt = np.append(P[1:, 0], ref[0])
+    prv = np.insert(P[:-1, 1], 0, ref[1])
+    return (nxt - P[:, 0]) * (prv - P[:, 1])
+
+
 @njit(cache=True)
 def _subset_dp(x, y, k, rx, ry):
     """Programim dinamik per nengrupin me k pika me HV maksimal (front i renditur, x rrites).
