@@ -30,3 +30,4 @@ results/final/*
 !results/tables/submission_verification.json
 !results/tables/structure_test_0.5.json
 !results/tables/structure_test_1.14.json
+!results/tables/structure_exploit.json
