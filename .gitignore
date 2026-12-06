@@ -34,3 +34,8 @@ results/final/*
 !results/tables/evolution.json
 !results/tables/final_info.json
 !results/figures/final_front.png
+!results/refinement/
+results/refinement/*
+!results/refinement/archive.json
+!results/refinement/best100.json
+!results/refinement/log.txt
