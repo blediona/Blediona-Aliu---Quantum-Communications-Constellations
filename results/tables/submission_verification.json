@@ -1,0 +1,12 @@
+{
+ "n_vectors": 100,
+ "format_ok": true,
+ "within_bounds": true,
+ "integers_ok": true,
+ "n_feasible": 100,
+ "official_score": -6433.1420224028125,
+ "hv_x10000": 6433.1420224028125,
+ "max_rover_constraint": -792.1856147527146,
+ "max_sat_constraint": -90.53898790722315,
+ "n_dominating_ref": 100
+}
