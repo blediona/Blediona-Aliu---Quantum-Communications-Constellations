@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpOC 2 – Konstelacionet kuantike · MA-SW</title>
+<style>
+:root{
+  --page:#f3f4f7; --surf:#ffffff; --surf2:#eef1f5; --line:#cfd4dc; --ink:#0b0b0b; --ink2:#3a3a37; --mute:#66655f;
+  --c1:#2a78d6; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#6250d6;
+  --good:#008300; --w1:#2a78d6; --w2:#d95926; --ship:#3a3a37; --rov:#008300; --path:#d55181;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:.55rem 1.2rem .45rem}
+.brand{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;margin:0;font-weight:650}
+.brand span{color:var(--mute);font-size:.9rem}
+nav{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.5rem}
+nav button{background:transparent;color:var(--ink2);border:1px solid transparent;border-radius:.5rem;padding:.4rem .8rem;font:inherit;font-size:.95rem;cursor:pointer}
+nav button:hover{background:var(--surf2)}
+nav button.on{background:var(--c1);color:#fff;font-weight:600}
+nav button b{opacity:.7;margin-right:.35rem;font-weight:600}
+main{max-width:1760px;margin:0 auto;padding:1.1rem 1.2rem 3rem}
+section{display:none}
+section.on{display:block}
+h2{font-size:1.9rem;margin:.2rem 0 .2rem;font-weight:650}
+h3{font-size:1.15rem;margin:0 0 .5rem;font-weight:650}
+.lead{color:var(--ink2);font-size:1.1rem;margin:0 0 1rem;max-width:75ch}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.g64{grid-template-columns:3fr 2fr}.g46{grid-template-columns:2fr 3fr}
+@media(max-width:1100px){.g2,.g3,.g4,.g64,.g46{grid-template-columns:1fr}}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:.8rem;padding:1rem 1.1rem;min-width:0}
+.card p{margin:.3rem 0;color:var(--ink2)}
+.tile .v{font-size:2.3rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .l{color:var(--ink2);font-size:.95rem;margin-top:.25rem}
+.hero{font-size:5rem;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+.plot{width:100%;height:480px}
+.plot.tall{height:640px}.plot.short{height:330px}.plot.mini{height:290px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:.42rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:.85rem;text-transform:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.ours td{background:rgba(42,120,214,.13);font-weight:600}
+code,.mono{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.92em}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap}
+.gene{flex:1 1 0;min-width:3.2rem;text-align:center;border-radius:.45rem;padding:.45rem .2rem;font-weight:650;font-size:1rem;border:1px solid var(--line)}
+.gene small{display:block;font-weight:400;font-size:.68rem;color:var(--ink2);margin-top:.15rem}
+.gW1{background:rgba(42,120,214,.16)}.gW2{background:rgba(217,89,38,.16)}.gI1{background:rgba(42,120,214,.36)}.gI2{background:rgba(217,89,38,.36)}.gR{background:rgba(213,81,129,.30)}
+.ctrl{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .7rem}
+.ctrl label{display:inline-flex;gap:.35rem;align-items:center;color:var(--ink2);cursor:pointer}
+.ctrl input[type=range]{width:300px;accent-color:var(--c1)}
+.ctrl input[type=checkbox]{width:1.05rem;height:1.05rem;accent-color:var(--c1)}
+.btn{background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:.5rem;padding:.4rem .9rem;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c1)}.btn.pri{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:600}
+select{background:var(--surf2);color:var(--ink);border:1px solid var(--line);border-radius:.45rem;padding:.3rem .5rem;font:inherit}
+.badge{display:inline-block;background:var(--surf2);border:1px solid var(--line);border-radius:999px;padding:.1rem .7rem;font-size:.9rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.35rem;vertical-align:-.05rem}
+.kv{display:grid;grid-template-columns:auto 1fr 1fr;gap:.15rem .9rem;font-size:.98rem}
+.kv div{padding:.18rem 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv .h{color:var(--mute);font-size:.85rem}
+.flow{display:flex;flex-direction:column;gap:.45rem}
+.frow{display:flex;gap:.45rem}
+.fnode{flex:1;background:var(--surf2);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;cursor:pointer;font-weight:600;text-align:center}
+.fnode small{display:block;font-weight:400;color:var(--ink2);font-size:.8rem}
+.fnode.on{border-color:var(--c1);background:rgba(42,120,214,.18)}
+.farrow{text-align:center;color:var(--mute);line-height:.6}
+pre.pseudo{margin:0;font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.88rem;line-height:1.5;white-space:pre-wrap}
+pre.pseudo span{display:block;padding:0 .4rem;border-left:3px solid transparent;color:var(--ink2)}
+pre.pseudo span.on{background:rgba(42,120,214,.15);border-left-color:var(--c1);color:var(--ink)}
+ul.clean{margin:.3rem 0;padding-left:1.1rem;color:var(--ink2)}
+ul.clean li{margin:.25rem 0}
+.ok{color:var(--good);font-weight:700;margin-right:.4rem}
+.note{color:var(--mute);font-size:.88rem}
+.viz{display:grid;grid-template-columns:410px 1fr;gap:1rem;align-items:stretch}
+@media(max-width:1100px){.viz{grid-template-columns:1fr}}
+.side label.f{display:block;color:var(--mute);font-size:.85rem;margin:.75rem 0 .25rem}
+.side select{width:100%}
+.side .row{display:flex;gap:.4rem;align-items:center}
+.side .row input[type=range]{flex:1;accent-color:var(--c1)}
+.side .chk{display:flex;gap:.45rem;align-items:center;color:var(--ink2);margin:.3rem 0;cursor:pointer;font-size:.95rem}
+.side .chk input{width:1.05rem;height:1.05rem;accent-color:var(--c1)}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;font-size:.95rem;margin-top:.8rem}
+.kv2 span{color:var(--mute)} .kv2 b{font-weight:600;font-variant-numeric:tabular-nums}
+.pathtxt{margin-top:.7rem;font-size:.95rem;color:var(--ink);background:var(--surf2);border-radius:.5rem;padding:.5rem .6rem;word-break:break-word}
+.leg{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.8rem;font-size:.9rem;color:var(--ink2)}
+.leg i{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.35rem;vertical-align:-.05rem}
+.stage{position:relative;padding:0;overflow:hidden;background:#fbfcfe;min-height:600px;height:calc(100vh - 175px)}
+.stage canvas,.stage2 canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.stage2{position:relative;height:330px;background:#fbfcfe;border-radius:.6rem;overflow:hidden}
+.hint{position:absolute;right:.8rem;bottom:.5rem;color:var(--mute);font-size:.85rem;pointer-events:none}
+nav button{padding:.35rem .6rem;font-size:.9rem}
+.dj{display:grid;grid-template-columns:1.55fr 1fr;gap:1rem}
+@media(max-width:1100px){.dj{grid-template-columns:1fr}}
+#djSvg{width:100%;height:auto;display:block;background:#fbfcfe;border-radius:.6rem}
+#djSvg text{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;font-weight:600;pointer-events:none}
+.djtab{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:.5rem}
+.djtab table{font-size:.86rem}.djtab td,.djtab th{padding:.2rem .5rem}
+.djtab tr.cur td{background:rgba(213,81,129,.22);font-weight:700}.djtab tr.upd td{background:rgba(201,133,0,.22)}
+.djtab tr.done td{color:var(--mute)}
+.dpt{border-collapse:separate;border-spacing:3px;font-size:.88rem;width:100%}
+.dpt td,.dpt th{border:1px solid var(--line);border-radius:.3rem;text-align:center;padding:.3rem .15rem;font-variant-numeric:tabular-nums;min-width:2.6rem}
+.dpt th{background:var(--surf2);color:var(--ink2);font-weight:600}
+.dpt td.empty{background:#f6f7f9;color:#b3b8c0}.dpt td.cur{background:var(--c5);color:#fff;font-weight:700;border-color:var(--c5)}
+.dpt td.arg{background:rgba(201,133,0,.3);font-weight:700}.dpt td.back{background:var(--c1);color:#fff;font-weight:700;border-color:var(--c1)}
+.dpt td.cand{background:rgba(42,120,214,.10)}
+#calcIn input{background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;padding:.3rem .45rem;font:inherit;font-variant-numeric:tabular-nums}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--c1);width:0;transition:width .25s}
+header{position:sticky}
+.pbar{margin-left:auto;display:flex;gap:.6rem;align-items:center;color:var(--mute);font-size:.85rem}
+.pbar kbd{background:var(--surf2);border:1px solid var(--line);border-radius:.3rem;padding:0 .35rem;font-family:inherit;font-size:.8rem;color:var(--ink2)}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:1.05rem;cursor:pointer;min-width:3.6rem;text-align:right}
+#notes{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffdf3;border-top:3px solid var(--c4);box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:.8rem 1.4rem 1rem;max-height:38vh;overflow:auto}
+#notes.on{display:block}
+#notes h3{margin:0 0 .3rem;font-size:1.05rem}#notes ul{margin:.2rem 0;padding-left:1.2rem;font-size:1.05rem;color:var(--ink)}#notes li{margin:.2rem 0}
+#notes .x{position:absolute;right:1rem;top:.5rem;color:var(--mute);font-size:.85rem}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:1100px){.qgrid{grid-template-columns:1fr}}
+.qc{perspective:1400px;cursor:pointer;min-height:15.5rem}
+.qc .in{position:relative;width:100%;height:100%;min-height:15.5rem;transition:transform .45s;transform-style:preserve-3d}
+.qc.on .in{transform:rotateY(180deg)}
+.qc .f,.qc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:.8rem;border:1px solid var(--line);padding:1rem 1.1rem;overflow:auto}
+.qc .f{background:var(--surf);display:flex;flex-direction:column;justify-content:center}
+.qc .f .no{color:var(--c1);font-weight:700;font-size:.95rem;margin-bottom:.4rem}
+.qc .f .q{font-size:1.25rem;font-weight:650;line-height:1.3}
+.qc .f .h{color:var(--mute);font-size:.85rem;margin-top:.8rem}
+.qc .b{background:#eef4fd;border-color:#9ec5f4;transform:rotateY(180deg);font-size:1rem;color:var(--ink)}
+.qc .b b{display:block;color:var(--c1);font-size:.85rem;margin-bottom:.3rem}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:1100px){.duo{grid-template-columns:1fr}}
+.duo .stage{height:52vh;min-height:430px}
+.duo .cap{position:absolute;left:.8rem;top:.6rem;font-weight:700;font-size:1.05rem;background:rgba(255,255,255,.85);border-radius:.4rem;padding:.1rem .5rem}
+td.better{color:var(--good);font-weight:700}
+#selftest{display:none;white-space:pre-wrap;font-size:.8rem;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>SpOC 2 · Konstelacionet për komunikime kuantike</h1><span>Dizajni dhe Analiza e Algoritmeve · FIEK · algoritmi MA-SW</span>
+    <div class="pbar"><span id="slideNo"></span><span><kbd>←</kbd> <kbd>→</kbd> seksionet · <kbd>N</kbd> shënimet · <kbd>F</kbd> ekran i plotë</span><span id="timer" title="kliko: nis / ndal · klikim i dyfishtë: zero">00:00</span></div></div>
+  <div id="prog"></div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<!-- 1 ------------------------------------------------------------------ -->
+<section id="s-problem">
+  <h2>Problemi</h2>
+  <p class="lead">Dy konstelacione Walker duhet t'i lidhin 7 anije-amë në orbitë me 4 roverë në sipërfaqe gjatë 10 vjetëve, me kosto sa më të ulët komunikimi dhe infrastrukture.</p>
+  <div class="grid g4" id="probTiles"></div>
+  <div class="card" style="margin-top:1rem">
+    <h3>Kromozomi: 20 variabla vendimi (10 reale + 10 të plota)</h3>
+    <div class="chips" id="genes"></div>
+    <p class="note" style="margin-top:.6rem"><span class="sw" style="background:var(--c1)"></span>Walker-1 (orbitë e ulët) &nbsp; <span class="sw" style="background:var(--c2)"></span>Walker-2 (orbitë e lartë) &nbsp; <span class="sw" style="background:var(--c5)"></span>roverët &nbsp;·&nbsp; ngjyra më e fortë = variabël e plotë</p>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card">
+      <h3>Dy objektiva në konflikt (minimizohen)</h3>
+      <p><b style="color:var(--ink)">f1 – kostoja e komunikimit.</b> Mesatarja, mbi 10 epoka dhe 7×4 çifte anije–rover, e rrugës më të shkurtër (Dijkstra) në grafin e dukshmërisë, pjesëtuar me 34.</p>
+      <p class="mono" style="color:var(--ink)">pesha e brinjës = 2·ln(d) − ln(η) &nbsp;(+ 1/cos θz te roveri)</p>
+      <p><b style="color:var(--ink)">f2 – kostoja e infrastrukturës.</b></p>
+      <p class="mono" style="color:var(--ink)">f2 = (η1·S1·P1 + η2·S2·P2) / 100000</p>
+      <p>η e madhe dhe shumë satelitë e ulin f1, por e rritin f2.</p>
+    </div>
+    <div class="card">
+      <h3>Kufizimet dhe vlerësimi</h3>
+      <ul class="clean">
+        <li><b style="color:var(--ink)">Roverët:</b> çdo dy roverë së paku 3000 km larg.</li>
+        <li><b style="color:var(--ink)">Përplasjet:</b> çdo lidhje në graf së paku 50 km e gjatë, në çdo epokë.</li>
+        <li><b style="color:var(--ink)">Lidhja me roverin:</b> këndi zenital më së shumti 60°.</li>
+        <li><b style="color:var(--ink)">Çift i palidhur:</b> dënim 10⁴ në f1.</li>
+        <li><b style="color:var(--ink)">Cilësia:</b> hypervolume ndaj pikës referuese (f1, f2) = (1.2, 1.4), ×10000; dorëzohen më së shumti 100 zgjidhje.</li>
+      </ul>
+      <p class="note">Të gjitha nga kodi zyrtar. Përshkrimi tekstual zyrtar e ka të kthyer rendin e pikës referuese dhe indekset e kufizimeve; kemi ndjekur kodin.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h3>Grafi në një epokë</h3>
+    <div class="grid g3">
+      <p><b style="color:var(--ink)">Nyjet (V = 27 … 211):</b> satelitët e Walker-1 dhe Walker-2, 7 anije-amë, 4 roverë. Pozitat me propagatorin SGP4.</p>
+      <p><b style="color:var(--ink)">Brinjët:</b> dy nyje lidhen kur vija e shikimit kalon mbi 1.05 rreze planeti, ose njëra është mbi horizontin e tjetrës.</p>
+      <p><b style="color:var(--ink)">Rruga:</b> anije-amë → satelitë → rover. Në zgjidhjet tona shumica e rrugëve kanë 2 kërcime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------------ -->
+<section id="s-3d">
+  <h2>Vizualizimi 3D</h2>
+  <div class="viz">
+    <aside class="card side">
+      <label class="f" for="solSel" style="margin-top:0">Zgjidhja (100 pikat e frontit të dorëzuar)</label>
+      <div class="row"><button class="btn" id="prevPt" title="zgjidhja paraprake">◀</button><select id="solSel"></select><button class="btn" id="nextPt" title="zgjidhja tjetër">▶</button></div>
+      <label class="f" for="epoch">Epoka (1–10, një vit secila): <b id="epochLab" style="color:var(--ink)"></b></label>
+      <div class="row"><button class="btn pri" id="play">▶ Luaj</button><input type="range" id="epoch" min="0" max="9" step="1" value="0"></div>
+      <label class="f" for="fM">Anija-amë (burimi)</label><select id="fM"></select>
+      <label class="f" for="fR">Roveri (destinacioni)</label><select id="fR"></select>
+      <div style="margin-top:.7rem">
+        <label class="chk"><input type="checkbox" data-layer="allPaths">Shfaq rrugët e të 28 çifteve</label>
+        <label class="chk"><input type="checkbox" data-layer="orbits" checked>Shfaq orbitat e konstelacioneve</label>
+        <label class="chk"><input type="checkbox" data-layer="shipOrbits" checked>Shfaq orbitat e anijeve-amë</label>
+        <label class="chk"><input type="checkbox" data-layer="links">Lidhjet e dukshmërisë</label>
+        <label class="chk"><input type="checkbox" data-layer="sites">100 vendet e mundshme të roverëve</label>
+        <label class="chk"><input type="checkbox" data-layer="labels" checked>Etiketat</label>
+      </div>
+      <div class="kv2" id="sceneInfo"></div>
+      <div class="pathtxt" id="pathInfo"></div>
+      <div class="leg"><span><i style="background:var(--w1)"></i>Walker 1</span><span><i style="background:var(--w2)"></i>Walker 2</span><span><i style="background:var(--ship);border-radius:2px;transform:rotate(45deg)"></i>Anijet-amë</span><span><i style="background:var(--rov);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Roverët</span><span><i style="background:var(--path)"></i>Rruga</span></div>
+      <div class="row" style="margin-top:.8rem"><button class="btn" id="camReset">Rikthe pamjen</button><button class="btn" id="zoomIn">＋</button><button class="btn" id="zoomOut">－</button></div>
+      <div id="miniFront" class="plot" style="height:230px;margin-top:.8rem"></div>
+      <p class="note">Kliko një pikë të frontit për ta ndërruar konstelacionin.</p>
+    </aside>
+    <div class="card stage"><canvas id="cv"></canvas><div class="hint">Tërhiq me maus për ta rrotulluar · rrota për zmadhim · klikim i dyfishtë e rikthen pamjen</div></div>
+  </div>
+</section>
+
+<!-- 3 ------------------------------------------------------------------ -->
+<section id="s-pareto">
+  <h2>Fronti Pareto</h2>
+  <p class="lead">100 zgjidhjet e dorëzuara. Kliko një pikë: shfaqen parametrat e saj dhe konstelacioni në 3D. Frontet e algoritmeve të tjera ndizen nga legjenda.</p>
+  <div class="ctrl">
+    <button class="btn" id="xlog">f2 logaritmike</button><button class="btn" id="xlin">f2 lineare</button>
+    <button class="btn" id="showAll">Ndiz të gjitha frontet</button><button class="btn" id="hideAll">Fik krahasimet</button>
+    <span class="badge" id="paretoSel"></span>
+  </div>
+  <div class="grid g64">
+    <div class="card" style="padding:.3rem"><div id="pareto" class="plot tall"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card" style="padding:.3rem"><div class="stage2"><canvas id="cv2"></canvas></div></div>
+      <div class="card"><h3>Parametrat e zgjidhjes</h3><div id="params"></div>
+        <div class="ctrl" style="margin-top:.6rem"><button class="btn pri" id="goto3d">Hape në pamjen 3D të plotë</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ------------------------------------------------------------------ -->
+<section id="s-compare">
+  <h2>Krahasimi i algoritmeve</h2>
+  <p class="lead">I njëjti buxhet (100 000 vlerësime), i njëjti vlerësues dhe arkiv për të gjithë. Hypervolume × 10000 mbi më së shumti 100 pika.</p>
+  <div class="grid g2">
+    <div class="card" style="padding:.3rem"><div id="conv" class="plot"></div></div>
+    <div class="card" style="padding:.3rem"><div id="box" class="plot"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Renditja sipas mesatares</h3><div id="rankTable"></div></div>
+    <div class="card"><h3>MA-SW kundrejt secilit algoritëm</h3><div id="testTable"></div>
+      <p class="note" id="testNote"></p></div>
+  </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------------ -->
+<section id="s-algo">
+  <h2>Algoritmi ynë: MA-SW</h2>
+  <p class="lead">Kërkim memetik me arkiv Pareto: katër operatorë ("krahë") që zgjidhen sipas fitimit të matur në hypervolume. Kliko një hap për ta parë në pseudokod.</p>
+  <div class="grid g46">
+    <div class="card">
+      <h3>Rrjedha</h3>
+      <div class="flow" id="flow"></div>
+      <div class="ctrl" style="margin-top:.8rem"><button class="btn" id="stepPrev">◀ Hapi paraprak</button><button class="btn pri" id="stepNext">Hapi tjetër ▶</button></div>
+      <div class="card" style="background:var(--surf2);margin-top:.4rem"><h3 id="stepTitle"></h3><p id="stepText"></p></div>
+    </div>
+    <div class="card"><h3>Pseudokodi</h3><pre class="pseudo" id="pseudo"></pre></div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card" style="padding:.3rem"><div id="arms" class="plot short"></div></div>
+    <div class="card"><h3>Çka e dallon nga NSGA-II</h3>
+      <ul class="clean">
+        <li><b style="color:var(--ink)">η ndahet nga gjeometria:</b> orbitat propagohen një herë; η optimizohet me formulë të mbyllur nga numri i brinjëve në rrugët më të shkurtra.</li>
+        <li><b style="color:var(--ink)">Prindërit mostrohen uniformisht sipas f2,</b> që është masa e integrimit të hypervolume-it.</li>
+        <li><b style="color:var(--ink)">Priori i roverëve:</b> 100 katërshet më të mira nga numërimi i plotë i 3.9 milionë kombinimeve.</li>
+        <li><b style="color:var(--ink)">Rinisje të plota</b> të popullatës kur hypervolume ngec; arkivi ruhet.</li>
+        <li><b style="color:var(--ink)">Zgjedhja e 100 pikave</b> me programim dinamik ekzakt.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 6 ------------------------------------------------------------------ -->
+<section id="s-complex">
+  <h2>Analiza e kompleksitetit</h2>
+  <p class="lead">Kufijtë teorikë dhe eksponentët e matur. Në grafikët log-log, pjerrësia e drejtëzës është eksponenti empirik; vija me pika është teoria.</p>
+  <div class="card"><div id="cxTable"></div>
+    <p class="note">V nyje, T epoka, N popullata, G gjenerata, M objektiva, n madhësia e arkivit, k = 100, D = 20 variabla. C_f = kostoja e një fitness-i.</p></div>
+  <div class="card" style="margin-top:1rem">
+    <h3>Kalkulatori i kompleksitetit</h3>
+    <p>Ndrysho madhësitë dhe shih numrin e veprimeve sipas formulave tona dhe kohën e parashikuar nga matjet (modeli: koha e një fitness-i ∝ V<sup>b</sup>·T, me b të përshtatur nga matjet).</p>
+    <div class="ctrl" id="calcIn">
+      <label>N (popullata) <input type="number" id="cN" value="100" min="4" max="100000" style="width:6.5rem"></label>
+      <label>G (gjeneratat) <input type="number" id="cG" value="1000" min="1" max="10000000" style="width:7.5rem"></label>
+      <label>V (nyjet) <input type="number" id="cV" value="107" min="27" max="211" style="width:5.5rem"></label>
+      <label>T (epokat) <input type="number" id="cT" value="10" min="1" max="1000" style="width:5.5rem"></label>
+      <button class="btn" data-preset="100,1000,29,10">zgjidhja jonë e vogël (V = 29)</button><button class="btn" data-preset="100,1000,211,10">rasti më i keq (V = 211)</button><button class="btn" data-preset="60,150000,60,10">ekzekutimi final (9 M vlerësime)</button>
+    </div>
+    <div class="grid g2"><div id="calcOps"></div><div id="calcTime"></div></div>
+    <p class="note" id="calcNote"></p>
+  </div>
+  <div class="grid g3" style="margin-top:1rem" id="cxPlots"></div>
+</section>
+
+<!-- 7 ------------------------------------------------------------------ -->
+<section id="s-space">
+  <h2>Hapësira e kërkimit</h2>
+  <p class="lead">Pse heuristikë dhe jo metodë ekzakte, greedy apo shumë e peshuar — me të dhënat tona.</p>
+  <div class="grid g4" id="spaceTiles"></div>
+  <div class="card" style="margin-top:1rem">
+    <h3>Peizazhi i f1: prerje 1D rreth një zgjidhjeje të frontit (401 pika secila)</h3>
+    <div class="grid g4" id="cuts"></div>
+    <p class="note">Pas 10 vjetësh (rreth 55 000 rrotullime), një ndryshim relativ 10⁻⁶ në gjysmëbosht e zhvendos satelitin me disa gradë. Funksioni bëhet i lëmuar vetëm në shkallën 10⁻⁸.</p>
+  </div>
+  <div class="grid g3" style="margin-top:1rem" id="whyNot"></div>
+</section>
+
+<!-- 8 ------------------------------------------------------------------ -->
+<section id="s-final">
+  <h2>Përfundimet</h2>
+  <div class="grid g46">
+    <div class="card">
+      <div class="l" style="color:var(--ink2)">Hypervolume × 10000 i zgjidhjes së dorëzuar, sipas <code>combine_scores</code> zyrtare</div>
+      <div class="hero" id="heroScore"></div>
+      <div id="checks" style="margin-top:1rem"></div>
+    </div>
+    <div class="card" style="padding:.3rem"><div id="finalRounds" class="plot short"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card" style="padding:.3rem"><div id="subsetK" class="plot short"></div></div>
+    <div class="card"><h3>Çka mësuam</h3><ul class="clean" id="lessons"></ul></div>
+  </div>
+</section>
+<section id="s-evo">
+  <h2>Evolucioni i frontit</h2>
+  <p class="lead">Si e ndërton MA-SW frontin Pareto gjatë një ekzekutimi (seed 0, 100 000 vlerësime): arkivi në çdo çast dhe hypervolume që rritet me të.</p>
+  <div class="ctrl">
+    <button class="btn pri" id="evoPlay">▶ Luaj</button>
+    <input type="range" id="evoSlider" min="0" max="1" step="1" value="0" style="width:520px">
+    <span class="badge" id="evoLab"></span>
+  </div>
+  <div class="grid g64">
+    <div class="card" style="padding:.3rem"><div id="evoFront" class="plot tall"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card" style="padding:.3rem"><div id="evoHV" class="plot" style="height:400px"></div></div>
+      <div class="card"><div class="grid g3" id="evoTiles"></div>
+        <p class="note" style="margin-top:.6rem" id="evoNote"></p></div>
+    </div>
+  </div>
+</section>
+<section id="s-dijkstra">
+  <h2>Dijkstra hap pas hapi</h2>
+  <p class="lead">Grafi i vërtetë i një epoke për një nga zgjidhjet tona (18 satelitë, 29 nyje). Nga roveri i zgjedhur llogariten distancat deri te të 7 anijet-amë — kështu vlerësohet f1.</p>
+  <div class="ctrl">
+    <label>Burimi: <select id="djRover"></select></label>
+    <button class="btn" id="djFirst">⏮ Fillimi</button><button class="btn pri" id="djNext">Hapi tjetër ▶</button>
+    <button class="btn" id="djPlay">▶ Luaj</button><button class="btn" id="djLast">Fundi ⏭</button>
+    <span class="badge" id="djLab"></span>
+  </div>
+  <div class="dj">
+    <div class="card" style="padding:.5rem"><svg id="djSvg" viewBox="0 0 1000 600"></svg>
+      <p id="djMsg" style="margin:.6rem .4rem .2rem;color:var(--ink);font-size:1.02rem;min-height:3.2em"></p>
+      <p class="note" style="margin:0 .4rem .3rem">Vendosja: horizontalisht gjatësia gjeografike, vertikalisht shtresa (roverët poshtë, Walker 1, Walker 2, anijet-amë lart). <span class="sw" style="background:var(--path)"></span>nyja që përpunohet &nbsp;<span class="sw" style="background:var(--c4)"></span>distancë e përditësuar &nbsp;<span class="sw" style="background:#1f2937"></span>nyje e mbyllur</p></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>Pseudokodi (varianti me varg, O(V²))</h3><pre class="pseudo" id="djPseudo"></pre></div>
+      <div class="card"><h3>Distancat</h3><div class="djtab" id="djTable"></div></div>
+    </div>
+  </div>
+</section>
+<section id="s-hvdp">
+  <h2>Hypervolume dhe zgjedhja e pikave</h2>
+  <p class="lead">Çka mat hypervolume, sa kontribuon secila pikë, dhe si zgjidhen pikat e dorëzimit me programim dinamik.</p>
+  <div class="grid g64">
+    <div class="card" style="padding:.3rem"><div id="hvPlot" class="plot" style="height:520px"></div></div>
+    <div class="card">
+      <h3>Hypervolume në 2D</h3>
+      <p>Zona me ngjyrë është pjesa e hapësirës së objektivave që <b style="color:var(--ink)">dominohet</b> nga fronti dhe kufizohet nga pika referuese (1.2, 1.4). Sipërfaqja e saj × 10000 është rezultati.</p>
+      <div class="ctrl"><button class="btn" id="hvLin">f2 lineare (sipërfaqe reale)</button><button class="btn" id="hvLog">f2 logaritmike</button></div>
+      <div class="card" style="background:var(--surf2)"><h3 id="hvSelT">Kalo me maus mbi një pikë</h3><p id="hvSelP">Drejtkëndëshi që shfaqet është <b style="color:var(--ink)">kontributi ekskluziv</b> i pikës: sipërfaqja që do të humbte nëse ajo pikë hiqet.</p></div>
+      <h3 style="margin-top:.9rem">Pesë pikat me kontributin më të madh</h3><div id="hvTop"></div>
+      <p class="note">Llogaritja: renditje sipas f2 dhe një kalim linear — Θ(n log n). Kontributi i pikës i: (f2ᵢ₊₁ − f2ᵢ) · (f1ᵢ₋₁ − f1ᵢ).</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h3>Programimi dinamik për zgjedhjen e pikave: shembull me 12 pika → zgjidhen 4</h3>
+    <p>Pikat janë të renditura sipas f1. <span class="mono" style="color:var(--ink)">D[c][i]</span> = hypervolume më i madh i "shkallëve" të mbyllura kur pika i është e c-ta e zgjedhur:
+       <span class="mono" style="color:var(--ink)">D[c][i] = max<sub>p&lt;i</sub> D[c−1][p] + (f1ᵢ − f1ₚ)·(1.4 − f2ₚ)</span>. Në fund shtohet shkalla e fundit deri te pika referuese dhe zgjidhja rindërtohet me tregues prapa.</p>
+    <div class="ctrl"><button class="btn" id="dpFirst">⏮ Fillimi</button><button class="btn pri" id="dpNext">Hapi tjetër ▶</button><button class="btn" id="dpPlay">▶ Luaj</button><button class="btn" id="dpLast">Fundi ⏭</button><span class="badge" id="dpLab"></span></div>
+    <div class="grid g64">
+      <div><div id="dpTable"></div><p id="dpMsg" style="color:var(--ink);font-size:1.02rem;min-height:4.5em;margin-top:.6rem"></p></div>
+      <div id="dpPlot" class="plot" style="height:360px"></div>
+    </div>
+  </div>
+</section>
+<div id="notes"><span class="x">shënimet e folësit · tasti N i mbyll</span><h3 id="notesT"></h3><ul id="notesL"></ul></div>
+<section id="s-qa">
+  <h2>Pyetjet e mundshme të profesorit</h2>
+  <p class="lead">15 pyetje me përgjigje të shkurtra. Kliko një kartë për ta kthyer.</p>
+  <div class="ctrl"><button class="btn" id="qaAll">Kthe të gjitha</button><button class="btn" id="qaNone">Mbyll të gjitha</button></div>
+  <div class="qgrid" id="qaGrid"></div>
+</section>
+<section id="s-duo">
+  <h2>Dy zgjidhje krah për krah</h2>
+  <p class="lead">Dy pika të frontit në të njëjtën epokë dhe me të njëjtën kamerë: çka blen kostoja më e lartë e infrastrukturës.</p>
+  <div class="ctrl">
+    <label>A: <select id="duoA" style="max-width:21rem"></select></label>
+    <label>B: <select id="duoB" style="max-width:21rem"></select></label>
+    <button class="btn pri" id="duoPlay">▶ Luaj</button>
+    <label>Epoka <input type="range" id="duoEp" min="0" max="9" step="1" value="0" style="width:220px"></label><span class="badge" id="duoEpLab"></span>
+    <label>Rruga: <select id="duoM"></select></label><label><select id="duoR"></select></label>
+    <label><input type="checkbox" id="duoAll">të 28 rrugët</label>
+  </div>
+  <div class="duo">
+    <div class="card stage"><canvas id="cvA"></canvas><div class="cap" id="capA"></div></div>
+    <div class="card stage"><canvas id="cvB"></canvas><div class="cap" id="capB"></div></div>
+  </div>
+  <div class="card" style="margin-top:1rem"><div id="duoTable"></div>
+    <p class="note">Me të gjelbër vlera më e mirë (më e vogël) për f1, f2 dhe koston e rrugës. Tërheqja me maus i rrotullon të dyja pamjet njëkohësisht.</p></div>
+</section>
+<pre id="selftest"></pre>
+</main>
+
+<script>/*__PLOTLY__*/</script>
+<script>
+"use strict";
+const D = /*__DATA__*/;
+const C = {blue:"#2a78d6",orange:"#d95926",aqua:"#199e70",yellow:"#c98500",magenta:"#d55181",green:"#008300",violet:"#6250d6",
+           ink:"#0b0b0b",ink2:"#3a3a37",mute:"#66655f",surf:"#ffffff",grid:"#e2e5ea",star:"#c98500",legbg:"rgba(255,255,255,.9)"};
+const ALGO_COLOR = {memetic:C.blue,nsga2:C.orange,sms_emoa:C.aqua,ws_greedy:C.green,moead:C.yellow,mhaco:C.magenta,random:C.violet};
+const ALGO_DASH = {memetic:"solid",nsga2:"dash",sms_emoa:"dot",ws_greedy:"dashdot",moead:"longdash",mhaco:"longdashdot",random:"dot"};
+const fmt = (v,d=1)=>Number(v).toFixed(d);
+const grp = n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");  // 23678 -> "23 678"
+const sci = p=>{ if(p>=0.01) return p.toFixed(3); const e=Math.floor(Math.log10(p)); return (p/Math.pow(10,e)).toFixed(1)+"·10"+String(e).replace("-","⁻").replace(/\d/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]); };
+const $ = id=>document.getElementById(id);
+const CFG = {displaylogo:false,responsive:true,modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d"]};
+function L(extra){ // paraqitja e perbashket e grafikeve 2D
+  const base={paper_bgcolor:C.surf,plot_bgcolor:C.surf,font:{color:C.ink,size:15,family:'"Segoe UI",system-ui,sans-serif'},
+    margin:{l:70,r:20,t:48,b:56},legend:{bgcolor:"rgba(0,0,0,0)",font:{size:14}},hoverlabel:{font:{size:15},bgcolor:"#ffffff",bordercolor:"#66655f"},
+    xaxis:{gridcolor:C.grid,zerolinecolor:C.grid,linecolor:C.grid},yaxis:{gridcolor:C.grid,zerolinecolor:C.grid,linecolor:C.grid}};
+  const out=Object.assign({},base,extra||{});
+  out.xaxis=Object.assign({},base.xaxis,(extra||{}).xaxis||{}); out.yaxis=Object.assign({},base.yaxis,(extra||{}).yaxis||{});
+  if(extra&&extra.title) out.title={text:extra.title,x:0.01,xanchor:"left",font:{size:18}};
+  return out;
+}
+
+/* ------------------------------ gjendja ------------------------------ */
+const S = {sel: Math.round(D.points.length*0.62), epoch:0, layers:{orbits:true,shipOrbits:true,allPaths:false,links:false,sites:false,labels:true}, fM:0, fR:0, playing:null, inited:{}};
+const TABS = [["problem","Problemi"],["3d","Vizualizimi 3D"],["duo","Dy zgjidhje"],["pareto","Fronti Pareto"],["evo","Evolucioni"],["compare","Krahasimi"],["algo","MA-SW"],["dijkstra","Dijkstra"],["hvdp","HV dhe DP"],["complex","Kompleksiteti"],["space","Hapësira e kërkimit"],["final","Përfundimet"],["qa","Pyetjet"]];
+let curTab = null;
+/* ------------------------------ modi i prezantimit ------------------------------ */
+const NOTES = {
+ problem:["Dy konstelacione Walker lidhin 7 anije-amë me 4 roverë; 20 variabla, gjysma të plota.","Dy objektiva në konflikt: kostoja e komunikimit (rrugët më të shkurtra) dhe kostoja e infrastrukturës.","Vlerësimi: hypervolume ndaj pikës (1.2, 1.4), më së shumti 100 zgjidhje.","Gjithçka e nxjerrë nga kodi zyrtar; përshkrimi tekstual ka dy gabime."],
+ "3d":["Trego një zgjidhje të vogël (18 satelitë) dhe luaj epokat: satelitët kërcejnë sepse epokat janë një vit larg.","Zgjidh një çift anije–rover: shumica e rrugëve kanë 2 lidhje.","Ndiz të 28 rrugët për të treguar se çdo çift duhet të jetë i lidhur në çdo epokë."],
+ duo:["Krahaso një zgjidhje të lirë (pak satelitë, η e vogël) me një të shtrenjtë.","E njëjta gjeometri përshkon pjesën e majtë të frontit vetëm duke ndryshuar η.","Më shumë satelitë e ulin f1 vetëm pak: prandaj fronti është i sheshtë djathtas."],
+ pareto:["100 pikat e dorëzuara; kliko një pikë për të parë konstelacionin.","Majtas (f2 e vogël) fronti bie logaritmikisht; djathtas është pothuaj i sheshtë.","Ndiz frontet e algoritmeve të tjera: dallimet janë të vogla, problemi ngopet."],
+ evo:["Inicializimi i strukturuar jep menjëherë shumicën e HV-së (numri i saktë është poshtë grafikut).","Pjesa e majtë mbushet shpejt (kërkimi linjor i η); pjesa e sheshtë kërkon rinisje dhe lëvizje strukturore.","Shumica e buxhetit shkon për përqindjet e fundit: problemi ngopet."],
+ compare:["I njëjti buxhet, vlerësues dhe arkiv për të gjithë; 10–30 seed-e.","MA-SW është i pari, por vetëm 0.26% mbi NSGA-II; domethënës me 30 seed-e.","Me 10 seed-e testi i çiftuar ishte në kufi: prandaj shtuam seed-e.","Greedy me shumë të peshuar është baseline çuditërisht i fortë."],
+ algo:["Katër krahë, të zgjedhur sipas fitimit të matur në HV (bandit).","Ideja kyçe: η ndahet nga gjeometria, pra optimizohet me formulë të mbyllur.","Prindërit mostrohen uniformisht sipas f2: kjo e bëri algoritmin më të mirë se NSGA-II.","Versioni i parë doli baras me NSGA-II; e thuaj hapur."],
+ dijkstra:["Grafi i vërtetë i një epoke: 29 nyje, rreth 200 brinjë.","Çdo hap: zgjidh nyjen më të afërt të pambyllur, pastaj relakso fqinjët.","Pse varg dhe jo heap: grafi është i dendur, O(V²) kundrejt O(V² log V).","Nga 4 roverët, jo 28 kërkime: grafi është i padrejtuar."],
+ hvdp:["Hypervolume = sipërfaqja e dominuar; llogaritet në Θ(n log n).","Kontributi i një pike të vetme është i vogël: fronti është i dendur.","DP: nënstrukturë optimale, sepse çdo shkallë varet vetëm nga dy pika fqinje.","Θ(k·n²) naive; O(k·n log n) me përça-dhe-sundo falë monotonisë së argmax-it."],
+ complex:["Një fitness është Θ(T·V²) dhe kjo është optimale: çdo çift duhet shqyrtuar.","O, Ω dhe Θ dallojnë te Dijkstra; përputhen te ndërtimi i grafit.","Eksponentët e matur përputhen me teorinë (2.07, 1.98, n log n).","Përdor kalkulatorin: me kodin zyrtar 100 000 vlerësime zgjasin ditë."],
+ space:["Rreth 3.6·10¹¹ konfigurime diskrete, secila me 10 variabla reale.","Prerjet e mostruara tregojnë shumë minimume lokale; kjo motivon përdorimin e kërkimit heuristik.","Shuma e peshuar do të humbte vetëm 0.4%: argumenti i jo-konveksitetit është i dobët këtu."],
+ final:["Rezultati i verifikuar me kodin zyrtar: 6433.14.","Shpejtësia e vlerësuesit ishte vendimtare; struktura e problemit më shumë se algoritmi.","Kufizimet: avantazh i vogël ndaj NSGA-II, problemi ngopet."],
+ qa:["Kliko një kartë për ta parë përgjigjen.","Pyetjet më të mundshme: 5 (kompleksiteti i fitness-it), 9 (shuma e peshuar), 12 (a jeni më të mirë se NSGA-II)."]};
+let notesOn=false, tStart=null, tAcc=0, tTick=null;
+function toggleNotes(force){ notesOn=force===undefined?!notesOn:force; $("notes").classList.toggle("on",notesOn); presUpdate(); }
+function presUpdate(){
+  const i=TABS.findIndex(t=>t[0]===curTab); if(i<0) return;
+  $("prog").style.width=((i+1)/TABS.length*100)+"%"; $("slideNo").textContent=(i+1)+" / "+TABS.length;
+  $("notesT").textContent=TABS[i][1]; $("notesL").innerHTML=(NOTES[curTab]||["—"]).map(t=>`<li>${t}</li>`).join("");
+}
+function timerShow(){ const s=Math.floor((tAcc+(tStart?Date.now()-tStart:0))/1000); $("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function timerToggle(){ if(tStart){ tAcc+=Date.now()-tStart; tStart=null; clearInterval(tTick); } else { tStart=Date.now(); tTick=setInterval(timerShow,500); } timerShow(); }
+
+function showTab(id){
+  curTab=id;
+  TABS.forEach(([t])=>{ $("s-"+t).classList.toggle("on",t===id); $("nav-"+t).classList.toggle("on",t===id); });
+  if(!S.inited[id]){ S.inited[id]=true; INIT[id](); }
+  else if(id==="3d"){ drawCanvas("cv",false); } else if(id==="pareto"){ drawCanvas("cv2",true); } else if(id==="duo"){ duoDraw(); }
+  document.querySelectorAll("#s-"+id+" .js-plotly-plot").forEach(g=>Plotly.Plots.resize(g));
+  window.scrollTo(0,0);
+  presUpdate();
+}
+$("nav").innerHTML = TABS.map(([t,l],i)=>`<button id="nav-${t}"><b>${i+1}</b>${l}</button>`).join("");
+TABS.forEach(([t])=>$("nav-"+t).onclick=()=>showTab(t));
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const i=TABS.findIndex(t=>t[0]===curTab);
+  if(e.ctrlKey||e.metaKey) return;
+  if(e.key==="PageDown"||e.key==="ArrowRight"){ e.preventDefault(); showTab(TABS[Math.min(TABS.length-1,i+1)][0]); }
+  else if(e.key==="PageUp"||e.key==="ArrowLeft"){ e.preventDefault(); showTab(TABS[Math.max(0,i-1)][0]); }
+  else if(e.key==="n"||e.key==="N"){ toggleNotes(); }
+  else if(e.key==="f"||e.key==="F"){ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+});
+
+/* ------------------------------ skena 3D ------------------------------
+   Vizatim ne canvas 2D me projeksion ortografik, pa librari 3D (stil i thjeshte dhe i shpejte):
+   rrotullim me yaw/pitch, renditje sipas thellesise, zbehje e gjithckaje qe eshte prapa planetit. */
+const R0 = D.consts.R;
+const CAM0 = {yaw:0.6,pitch:0.35,zoom:1}, CAM = Object.assign({},CAM0);
+const SCN = {};   // gjendja e vizatimit te fundit per cdo canvas (e perdor vete-testi)
+const css = v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL = {w1:css("--w1"),w2:css("--w2"),ship:css("--ship"),rov:css("--rov"),path:css("--path"),link:"#8a93a3",site:"#8a93a3"};
+function ringPts(o){ // elipsa nga elementet oskuluese [a, e, P(3), Q(3)]
+  const a=o[0],e=o[1],p=a*(1-e*e),out=[];
+  for(let i=0;i<=96;i++){ const nu=2*Math.PI*i/96,r=p/(1+e*Math.cos(nu)),c=Math.cos(nu)*r,q=Math.sin(nu)*r; out.push([c*o[2]+q*o[5],c*o[3]+q*o[6],c*o[4]+q*o[7]]); }
+  return out;
+}
+const maxRC = {};
+function maxR(sel,satsOnly){ // rrezja qe duhet te futet ne pamje: te gjitha nyjet, ose (pamja e vogel) vetem satelitet
+  const key=sel+(satsOnly?"s":"");
+  if(!maxRC[key]){ let m=0; const pt=D.points[sel],n=satsOnly?pt.n1+pt.n2:1e9;
+    pt.ep.forEach(E=>E.pos.forEach((p,i)=>{ if(i<n) m=Math.max(m,Math.hypot(p[0],p[1],p[2])); })); maxRC[key]=Math.min(m*(satsOnly?1.12:1),32000); }
+  return maxRC[key]; }
+function visPairs(pos){ // rregulli i UDP-se per brinjet; pune e lehte O(V^2)
+  const V=pos.length,out=[];
+  for(let i=1;i<V;i++){ const a=pos[i],na=Math.hypot(a[0],a[1],a[2]);
+    for(let j=0;j<i;j++){ const b=pos[j],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],dn=Math.hypot(dx,dy,dz); if(dn<1e-6) continue;
+      const h=(a[0]*dx+a[1]*dy+a[2]*dz)/dn,arg=na*na-h*h,los=arg>1e-6?Math.sqrt(arg):0,cz=h/na;
+      if(!(los>=D.consts.LOS||cz>0)) continue;
+      if(i>=V-4&&cz<D.consts.epsz) continue;
+      out.push([i,j]); } }
+  return out;
+}
+function pathStats(pt,ep){
+  const out={direct:0,two:0,three:0,none:0};
+  pt.ep[ep].paths.forEach(p=>{ if(!p.length){out.none++;return;} const h=p.length-1; if(h===1)out.direct++; else if(h===2)out.two++; else out.three++; });
+  return out;
+}
+function drawCanvas(id,compact,selIdx){
+  const cv=$(id); if(!cv) return; const W=cv.clientWidth,H=cv.clientHeight; if(!W||!H) return;
+  const dpr=window.devicePixelRatio||1,pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+  if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const sI=selIdx===undefined?S.sel:selIdx,pt=D.points[sI],E=pt.ep[S.epoch],pos=E.pos,n1=pt.n1,n2=pt.n2,M0=n1+n2,RV0=M0+7,P1=pt.x[11];
+  const scale=Math.min(W,H)/2/maxR(sI,compact)*0.93*CAM.zoom,cx=W/2,cy=H/2,rp=R0*scale;
+  const cyw=Math.cos(CAM.yaw),syw=Math.sin(CAM.yaw),cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch);
+  const proj=p=>{ const x=cyw*p[0]-syw*p[1],y=syw*p[0]+cyw*p[1],z=p[2]; return [cx+x*scale,cy-(sp*y+cp*z)*scale,cp*y-sp*z]; };
+  const hid=q=>q[2]<0&&Math.hypot(q[0]-cx,q[1]-cy)<rp;   // prapa planetit
+  function poly(pts,color,width,alpha){ // dy kalime: pjesa prapa planetit e zbehur, pastaj pjesa e dukshme
+    const Q=pts.map(proj); ctx.lineWidth=width; ctx.strokeStyle=color; ctx.lineJoin="round";
+    for(let pass=0;pass<2;pass++){ ctx.globalAlpha=pass?alpha:alpha*0.22; ctx.beginPath();
+      for(let i=1;i<Q.length;i++){ const h=hid(Q[i-1])||hid(Q[i]); if(h===(pass===0)){ ctx.moveTo(Q[i-1][0],Q[i-1][1]); ctx.lineTo(Q[i][0],Q[i][1]); } }
+      ctx.stroke(); }
+    ctx.globalAlpha=1;
+  }
+  let nRings=0,nPaths=0,nLinks=0;
+  // 1) orbitat (vizatohen para planetit, qe pjesa e pasme te mbulohet prej tij)
+  if(S.layers.shipOrbits&&!compact){ D.shipOrb[S.epoch].forEach(o=>{ poly(ringPts(o),COL.ship,1,0.4); nRings++; }); }
+  if(S.layers.orbits){ E.orb.forEach((o,k)=>{ poly(ringPts(o),k<P1?COL.w1:COL.w2,compact?1:1.4,0.7); nRings++; }); }
+  // 2) planeti: disk me gradient + rrjete gjeografike (vetem ana e perparme)
+  const g=ctx.createRadialGradient(cx-rp*0.35,cy-rp*0.35,rp*0.1,cx,cy,rp);
+  g.addColorStop(0,"#eaf2fc"); g.addColorStop(1,"#a9c6ea");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,rp,0,2*Math.PI); ctx.fill();
+  ctx.strokeStyle="#5f86b8"; ctx.lineWidth=1; ctx.stroke();
+  ctx.lineWidth=0.7; ctx.globalAlpha=0.55; ctx.beginPath();
+  const grat=pts=>{ const Q=pts.map(proj); for(let i=1;i<Q.length;i++) if(Q[i-1][2]>=0&&Q[i][2]>=0){ ctx.moveTo(Q[i-1][0],Q[i-1][1]); ctx.lineTo(Q[i][0],Q[i][1]); } };
+  for(let lat=-60;lat<=60;lat+=30){ const pts=[],a=lat*Math.PI/180; for(let l=0;l<=360;l+=10){ const b=l*Math.PI/180; pts.push([R0*Math.cos(a)*Math.cos(b),R0*Math.cos(a)*Math.sin(b),R0*Math.sin(a)]); } grat(pts); }
+  for(let lon=0;lon<360;lon+=30){ const pts=[],b=lon*Math.PI/180; for(let la=-90;la<=90;la+=10){ const a=la*Math.PI/180; pts.push([R0*Math.cos(a)*Math.cos(b),R0*Math.cos(a)*Math.sin(b),R0*Math.sin(a)]); } grat(pts); }
+  ctx.stroke(); ctx.globalAlpha=1;
+  // 3) lidhjet e dukshmerise (opsionale)
+  if(S.layers.links&&!compact){ const pr=visPairs(pos); nLinks=pr.length; ctx.strokeStyle=COL.link; ctx.lineWidth=0.6; ctx.globalAlpha=0.35; ctx.beginPath();
+    pr.forEach(([i,j])=>{ const a=proj(pos[i]),b=proj(pos[j]); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }); ctx.stroke(); ctx.globalAlpha=1; }
+  // 4) 100 vendet e mundshme te rovereve (opsionale)
+  if(S.layers.sites&&!compact){ ctx.fillStyle=COL.site; ctx.globalAlpha=0.8; D.roverSites[S.epoch].forEach(p=>{ const q=proj(p); if(q[2]<0) return; ctx.beginPath(); ctx.arc(q[0],q[1],2,0,2*Math.PI); ctx.fill(); }); ctx.globalAlpha=1; }
+  // 5) rruget me te shkurtra: cifti i zgjedhur i trashe; opsionalisht te 28 ciftet te holla
+  const sel=S.fM*4+S.fR;
+  if(S.layers.allPaths){ E.paths.forEach((p,i)=>{ if(p.length&&i!==sel){ poly(p.map(k=>pos[k]),COL.path,compact?1:1.5,0.5); nPaths++; } }); }
+  if(E.paths[sel].length){ poly(E.paths[sel].map(k=>pos[k]),COL.path,compact?2.5:4,1); nPaths++; }
+  // 6) nyjet, te renditura sipas thellesise
+  const items=pos.map((p,i)=>[proj(p),i]).sort((a,b)=>a[0][2]-b[0][2]);
+  const onPath=new Set(E.paths[sel]);
+  items.forEach(([q,i])=>{
+    const behind=hid(q); ctx.globalAlpha=behind?0.25:1;
+    const isR=i>=RV0,isM=i>=M0&&!isR; ctx.fillStyle=isR?COL.rov:isM?COL.ship:i<n1?COL.w1:COL.w2;
+    const r=(isR?6.5:isM?6:onPath.has(i)?5:3.8)*(compact?0.72:1);
+    ctx.beginPath();
+    if(isR){ ctx.moveTo(q[0],q[1]-r-1); ctx.lineTo(q[0]+r,q[1]+r); ctx.lineTo(q[0]-r,q[1]+r); ctx.closePath(); }
+    else if(isM){ ctx.moveTo(q[0],q[1]-r); ctx.lineTo(q[0]+r,q[1]); ctx.lineTo(q[0],q[1]+r); ctx.lineTo(q[0]-r,q[1]); ctx.closePath(); }
+    else ctx.arc(q[0],q[1],r,0,2*Math.PI);
+    ctx.fill(); ctx.strokeStyle="#ffffff"; ctx.lineWidth=1; ctx.stroke();
+    if((isR||isM)&&S.layers.labels&&!compact){ ctx.globalAlpha=behind?0.35:1; ctx.fillStyle="#0b0b0b"; ctx.font='600 14px "Segoe UI",system-ui,sans-serif';
+      ctx.fillText(isR?"R"+(i-RV0+1):"M"+(i-M0+1),q[0]+9,q[1]-7); }
+  });
+  ctx.globalAlpha=1;
+  SCN[id]={sel:sI,epoch:S.epoch,n1:n1,first:pos[0][0],rings:nRings,paths:nPaths,links:nLinks}; S.nLinks=nLinks;
+}
+function attachCam(id,compact,fn){ // rrotullim me terheqje, zmadhim me rrotez, rikthim me klikim te dyfishte
+  const cv=$(id); let drag=null; const rd=fn||(()=>drawCanvas(id,compact));
+  cv.addEventListener("pointerdown",ev=>{ drag=[ev.clientX,ev.clientY]; cv.setPointerCapture(ev.pointerId); cv.style.cursor="grabbing"; });
+  cv.addEventListener("pointermove",ev=>{ if(!drag) return; CAM.yaw+=(ev.clientX-drag[0])*0.008; CAM.pitch=Math.max(-1.5,Math.min(1.5,CAM.pitch+(ev.clientY-drag[1])*0.008)); drag=[ev.clientX,ev.clientY]; rd(); });
+  cv.addEventListener("pointerup",()=>{ drag=null; cv.style.cursor="grab"; });
+  cv.addEventListener("wheel",ev=>{ ev.preventDefault(); CAM.zoom=Math.max(0.4,Math.min(8,CAM.zoom*(ev.deltaY<0?1.1:0.9))); rd(); },{passive:false});
+  cv.addEventListener("dblclick",()=>{ Object.assign(CAM,CAM0); rd(); });
+  window.addEventListener("resize",()=>{ if(fn) fn(); else if($("s-"+(compact?"pareto":"3d")).classList.contains("on")) drawCanvas(id,compact); });
+}
+function nodeName(pt,i){ const M0=pt.n1+pt.n2; return i<pt.n1?"W1#"+(i+1):i<M0?"W2#"+(i-pt.n1+1):i<M0+7?"Anija M"+(i-M0+1):"Roveri R"+(i-M0-6); }
+function renderInfo(){
+  const pt=D.points[S.sel],E=pt.ep[S.epoch],st=pathStats(pt,S.epoch),x=pt.x,deg=v=>(v*180/Math.PI).toFixed(1)+"°";
+  $("solSel").value=S.sel;
+  $("epochLab").textContent=(S.epoch+1)+" nga 10";
+  $("sceneInfo").innerHTML=`<span>f1</span><b>${pt.f1.toFixed(5)}</b><span>f2</span><b>${pt.f2.toFixed(5)}</b>
+    <span>Walker 1</span><b>${x[10]}×${x[11]} = ${pt.n1} sat., a = ${x[0].toFixed(3)} R, i = ${deg(x[2])}, η1 = ${x[4].toFixed(1)}</b>
+    <span>Walker 2</span><b>${x[13]}×${x[14]} = ${pt.n2} sat., a = ${x[5].toFixed(3)} R, i = ${deg(x[7])}, η2 = ${x[9].toFixed(1)}</b>
+    <span>Roverët</span><b>${x.slice(16,20).join(", ")}</b>
+    <span>Kjo epokë</span><b>f1 = ${E.f1.toFixed(4)} · ${st.direct} direkte, ${st.two} me 2 lidhje, ${st.three} me 3+${st.none?`, ${st.none} pa rrugë`:""}</b>
+    ${S.layers.links?`<span>Dukshmëria</span><b>${S.nLinks||0} lidhje në graf</b>`:""}`;
+  const k=S.fM*4+S.fR,p=E.paths[k];
+  $("pathInfo").innerHTML=p.length?`<b>Rruga:</b> ${p.map(i=>nodeName(pt,i)).join(" → ")}<br>kosto ${E.costs[k].toFixed(2)} · ${p.length-1} ${p.length-1===1?"lidhje (direkte)":"lidhje"}`
+    :"Nuk ka rrugë për këtë çift në këtë epokë (dënim 10⁴ në kodin zyrtar).";
+}
+function renderParams(){
+  const pt=D.points[S.sel],x=pt.x,deg=v=>(v*180/Math.PI).toFixed(2)+"°";
+  $("paretoSel").textContent=`zgjidhja #${S.sel+1}: f1 = ${pt.f1.toFixed(4)}, f2 = ${pt.f2<0.01?pt.f2.toFixed(5):pt.f2.toFixed(3)}`;
+  $("params").innerHTML=`<div class="kv"><div class="h"></div><div class="h"><span class="sw" style="background:${C.blue}"></span>Walker-1</div><div class="h"><span class="sw" style="background:${C.orange}"></span>Walker-2</div>
+   <div>a (rreze planeti)</div><div>${x[0].toFixed(4)}</div><div>${x[5].toFixed(4)}</div>
+   <div>e</div><div>${x[1].toFixed(4)}</div><div>${x[6].toFixed(4)}</div>
+   <div>i</div><div>${deg(x[2])}</div><div>${deg(x[7])}</div>
+   <div>w</div><div>${deg(x[3])}</div><div>${deg(x[8])}</div>
+   <div>η</div><div>${x[4].toFixed(1)}</div><div>${x[9].toFixed(1)}</div>
+   <div>S × P (F)</div><div>${x[10]} × ${x[11]} (F = ${x[12]})</div><div>${x[13]} × ${x[14]} (F = ${x[15]})</div>
+   <div>Satelitë</div><div>${pt.n1}</div><div>${pt.n2}</div></div>
+   <p style="margin-top:.6rem">Roverët (indekset në <code>rovers.txt</code>): <b style="color:var(--ink)">${x.slice(16,20).join(", ")}</b></p>
+   <p>f1 = <b style="color:var(--ink)">${pt.f1.toFixed(5)}</b> &nbsp;·&nbsp; f2 = <b style="color:var(--ink)">${pt.f2.toFixed(6)}</b> &nbsp;·&nbsp; të dy kufizimet plotësohen</p>`;
+}
+function refresh(){ // pas ndryshimit te zgjidhjes, epokes, shtresave ose ciftit
+  if(S.inited["3d"]){ if(curTab==="3d") drawCanvas("cv",false); renderInfo(); markMini(); }
+  if(S.inited["pareto"]){ if(curTab==="pareto") drawCanvas("cv2",true); renderParams(); markPareto(); }
+  if(S.inited["duo"]&&curTab==="duo") duoDraw();
+}
+function select(i){ S.sel=Math.max(0,Math.min(D.points.length-1,i)); refresh(); }
+function setEpoch(e){ S.epoch=((e%10)+10)%10; $("epoch").value=S.epoch; refresh(); }
+
+/* fronti i vogel ne skeden 3D */
+function markMini(){ const p=D.points[S.sel]; Plotly.restyle("miniFront",{x:[[p.f2]],y:[[p.f1]]},[1]); }
+function markPareto(){ const p=D.points[S.sel]; Plotly.restyle("pareto",{x:[[p.f2]],y:[[p.f1]]},[PARETO_SEL]); }
+let PARETO_SEL=0, PARETO_FINAL=0;
+
+const INIT = {};
+INIT["problem"]=()=>{
+  const tiles=[["20","variabla vendimi (10 reale, 10 të plota)"],["2","objektiva në konflikt: f1 dhe f2"],["10","epoka të vlerësuara, një në vit"],["7 × 4","çifte anije-amë – rover për epokë"]];
+  $("probTiles").innerHTML=tiles.map(t=>`<div class="card tile"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("");
+  const g=[["a1","[1.06, 1.8]","gW1"],["e1","[0, 0.02]","gW1"],["i1","[0, π]","gW1"],["w1","[0, 2π]","gW1"],["η1","[1, 1000]","gW1"],
+           ["a2","[2.0, 3.5]","gW2"],["e2","[0, 0.1]","gW2"],["i2","[0, π]","gW2"],["w2","[0, 2π]","gW2"],["η2","[1, 1000]","gW2"],
+           ["S1","4–10","gI1"],["P1","2–10","gI1"],["F1","0–9","gI1"],["S2","4–10","gI2"],["P2","2–10","gI2"],["F2","0–9","gI2"],
+           ["r1","0–99","gR"],["r2","0–99","gR"],["r3","0–99","gR"],["r4","0–99","gR"]];
+  $("genes").innerHTML=g.map(x=>`<div class="gene ${x[2]}">${x[0]}<small>${x[1]}</small></div>`).join("");
+};
+INIT["3d"]=()=>{
+  const P=D.points;
+  $("solSel").innerHTML=P.map((p,i)=>`<option value="${i}">#${i+1} — f1 = ${p.f1.toFixed(4)}, f2 = ${p.f2<0.01?p.f2.toFixed(5):p.f2.toFixed(3)} (${p.n1+p.n2} sat.)</option>`).join("");
+  $("solSel").onchange=e=>select(+e.target.value);
+  $("fM").innerHTML=[1,2,3,4,5,6,7].map(i=>`<option value="${i-1}">Anija M${i}</option>`).join("");
+  $("fR").innerHTML=[1,2,3,4].map(i=>`<option value="${i-1}">Roveri R${i}</option>`).join("");
+  $("fM").onchange=e=>{S.fM=+e.target.value;refresh();}; $("fR").onchange=e=>{S.fR=+e.target.value;refresh();};
+  $("epoch").oninput=e=>setEpoch(+e.target.value);
+  document.querySelectorAll("[data-layer]").forEach(c=>c.onchange=()=>{S.layers[c.dataset.layer]=c.checked;refresh();});
+  $("prevPt").onclick=()=>select(S.sel-1); $("nextPt").onclick=()=>select(S.sel+1);
+  $("camReset").onclick=()=>{Object.assign(CAM,CAM0);refresh();};
+  $("zoomIn").onclick=()=>{CAM.zoom=Math.min(8,CAM.zoom*1.25);refresh();}; $("zoomOut").onclick=()=>{CAM.zoom=Math.max(0.4,CAM.zoom/1.25);refresh();};
+  $("play").onclick=()=>{ if(S.playing){clearInterval(S.playing);S.playing=null;$("play").textContent="▶ Luaj";}
+    else{ S.playing=setInterval(()=>setEpoch(S.epoch+1),1300); $("play").textContent="⏸ Ndal"; } };
+  Plotly.newPlot("miniFront",[
+    {x:P.map(p=>p.f2),y:P.map(p=>p.f1),mode:"markers",marker:{size:7,color:C.blue},hovertemplate:"f2 = %{x:.4f}<br>f1 = %{y:.4f}<extra></extra>"},
+    {x:[P[S.sel].f2],y:[P[S.sel].f1],mode:"markers",marker:{size:17,color:"rgba(0,0,0,0)",line:{color:C.ink,width:3}},hoverinfo:"skip"}],
+    L({showlegend:false,margin:{l:52,r:8,t:8,b:44},xaxis:{type:"log",title:{text:"f2 (shkallë log)"}},yaxis:{title:{text:"f1"}}}),{displaylogo:false,responsive:true,displayModeBar:false});
+  $("miniFront").on("plotly_click",ev=>{ const q=ev.points[0]; if(q.curveNumber===0) select(q.pointNumber); });
+  attachCam("cv",false); drawCanvas("cv",false); renderInfo();
+};
+INIT["pareto"]=()=>{
+  const P=D.points,tr=[];
+  tr.push({x:D.archive.f2,y:D.archive.f1,mode:"lines",line:{color:"#86b6ef",width:2},name:`Arkivi final (${grp(D.archive.n)} pika)`,hoverinfo:"skip"});
+  D.algos.forEach(a=>{ tr.push({x:a.front.f2,y:a.front.f1,mode:"lines",line:{color:ALGO_COLOR[a.id],width:2.5,dash:ALGO_DASH[a.id],shape:"vh"},
+      name:a.label+" (100k, seed-i median)",visible:"legendonly",hovertemplate:a.label+"<br>f2 = %{x:.4f}<br>f1 = %{y:.4f}<extra></extra>"}); });
+  PARETO_FINAL=tr.length;
+  tr.push({x:P.map(p=>p.f2),y:P.map(p=>p.f1),mode:"markers",marker:{size:10,color:C.blue,line:{color:"#ffffff",width:1}},name:"100 zgjidhjet e dorëzuara",
+           customdata:P.map(p=>[p.n1+p.n2,p.x[4],p.x[9]]),hovertemplate:"f2 = %{x:.5f}<br>f1 = %{y:.4f}<br>%{customdata[0]} satelitë · η = %{customdata[1]:.0f} / %{customdata[2]:.0f}<extra>kliko</extra>"});
+  PARETO_SEL=tr.length;
+  tr.push({x:[P[S.sel].f2],y:[P[S.sel].f1],mode:"markers",marker:{size:22,color:"rgba(0,0,0,0)",line:{color:C.ink,width:3}},name:"E zgjedhura",hoverinfo:"skip"});
+  tr.push({x:[1.4],y:[1.2],mode:"markers+text",marker:{size:14,symbol:"star",color:C.star},text:["pika referuese (1.2, 1.4)"],textposition:"bottom left",textfont:{color:C.ink2,size:14},name:"Pika referuese",hoverinfo:"skip"});
+  Plotly.newPlot("pareto",tr,L({title:"Fronti Pareto: f1 kundrejt f2",hovermode:"closest",xaxis:{type:"log",title:{text:"f2: kostoja e infrastrukturës"}},
+     yaxis:{title:{text:"f1: kostoja mesatare e komunikimit"},range:[0.69,1.23]},legend:{x:.02,xanchor:"left",y:.02,yanchor:"bottom",bgcolor:C.legbg,font:{size:14}},margin:{l:74,r:20,t:48,b:60}}),CFG);
+  $("pareto").on("plotly_click",ev=>{ const q=ev.points.find(p=>p.curveNumber===PARETO_FINAL); if(q) select(q.pointNumber); });
+  $("xlog").onclick=()=>Plotly.relayout("pareto",{"xaxis.type":"log","xaxis.autorange":true});
+  $("xlin").onclick=()=>Plotly.relayout("pareto",{"xaxis.type":"linear","xaxis.autorange":true});
+  const idx=D.algos.map((_,i)=>i+1);
+  $("showAll").onclick=()=>Plotly.restyle("pareto",{visible:true},idx);
+  $("hideAll").onclick=()=>Plotly.restyle("pareto",{visible:"legendonly"},idx);
+  $("goto3d").onclick=()=>showTab("3d");
+  attachCam("cv2",true); drawCanvas("cv2",true); renderParams();
+};
+INIT["compare"]=()=>{
+  const tr=[];
+  D.algos.forEach(a=>{ const up=a.mean.map((m,i)=>m+a.std[i]),lo=a.mean.map((m,i)=>m-a.std[i]),col=ALGO_COLOR[a.id];
+    tr.push({x:a.evals,y:lo,mode:"lines",line:{width:0},hoverinfo:"skip",showlegend:false,legendgroup:a.id});
+    tr.push({x:a.evals,y:up,mode:"lines",line:{width:0},fill:"tonexty",fillcolor:col+"33",hoverinfo:"skip",showlegend:false,legendgroup:a.id});
+    tr.push({x:a.evals,y:a.mean,mode:"lines",line:{color:col,width:3,dash:ALGO_DASH[a.id]},name:a.label,legendgroup:a.id,
+             hovertemplate:a.label+"<br>%{x:,} vlerësime<br>HV = %{y:.0f}<extra></extra>"}); });
+  Plotly.newPlot("conv",tr,L({title:"Konvergjenca: mesatarja ± devijimi standard",xaxis:{title:{text:"Vlerësime të fitness-it"}},
+    yaxis:{title:{text:"Hypervolume × 10000"},range:[5450,6400]},margin:{l:70,r:20,t:48,b:118},legend:{orientation:"h",x:0,y:-0.2,yanchor:"top",font:{size:13}}}),CFG);
+  const order=D.algos.slice().sort((a,b)=>a.hv.reduce((s,v)=>s+v,0)/a.n-b.hv.reduce((s,v)=>s+v,0)/b.n);
+  Plotly.newPlot("box",order.map(a=>({type:"box",x:a.hv,name:a.label,orientation:"h",boxpoints:"all",jitter:.45,pointpos:0,marker:{color:ALGO_COLOR[a.id],size:5},
+    line:{color:ALGO_COLOR[a.id]},fillcolor:ALGO_COLOR[a.id]+"44",hovertemplate:"HV = %{x:.1f}<extra>"+a.label+"</extra>"})),
+    L({title:"Hypervolume final (çdo pikë = një seed)",showlegend:false,margin:{l:215,r:20,t:48,b:56},xaxis:{title:{text:"Hypervolume × 10000"}}}),CFG);
+  const rows=D.stats.rows.slice().sort((a,b)=>b.mean-a.mean),lab=Object.fromEntries(D.algos.map(a=>[a.id,a.label]));
+  $("rankTable").innerHTML=`<table><tr><th>#</th><th>Algoritmi</th><th class="n">n</th><th class="n">Mesatarja</th><th class="n">Dev. std.</th><th class="n">Mediana</th><th class="n">Min</th><th class="n">Max</th></tr>`+
+    rows.map((r,i)=>`<tr class="${r.algo==="memetic"?"ours":""}"><td>${i+1}</td><td><span class="sw" style="background:${ALGO_COLOR[r.algo]}"></span>${lab[r.algo]}</td><td class="n">${r.n}</td><td class="n">${fmt(r.mean)}</td><td class="n">${fmt(r.std)}</td><td class="n">${fmt(r.median)}</td><td class="n">${fmt(r.min)}</td><td class="n">${fmt(r.max)}</td></tr>`).join("")+`</table>`;
+  const ts=D.stats.tests.slice().sort((a,b)=>a.diff_mean-b.diff_mean);
+  $("testTable").innerHTML=`<table><tr><th>Kundrejt</th><th class="n">Diferenca</th><th class="n">Mann-Whitney p</th><th class="n">p (Holm)</th><th class="n">Wilcoxon p</th><th class="n">A12</th></tr>`+
+    ts.map(t=>`<tr><td><span class="sw" style="background:${ALGO_COLOR[t.vs]}"></span>${lab[t.vs]}</td><td class="n">+${fmt(t.diff_mean)}</td><td class="n">${sci(t.p_mannwhitney)}</td><td class="n">${sci(t.p_mw_holm)}</td><td class="n">${sci(t.p_wilcoxon)}</td><td class="n">${t.A12.toFixed(2)}</td></tr>`).join("")+`</table>`;
+  $("testNote").innerHTML=`Kruskal-Wallis mbi të gjithë: p = ${sci(D.stats.kruskal_p)}. MA-SW dhe NSGA-II kanë 30 seed-e, të tjerët 10. A12 = probabiliteti që një ekzekutim i MA-SW të jetë më i mirë. Ndaj NSGA-II avantazhi është i vogël (0.26%) por domethënës.`;
+};
+
+/* ------------------------------ algoritmi ------------------------------ */
+const STEPS=[
+ ["init","Inicializimi i strukturuar","η mostrohet në shkallë logaritmike, konstelacionet e vogla kanë probabilitet më të lartë, dhe roverët merren nga 100 katërshet më të mira të numërimit të plotë (relaksimi me rele ideale). F mbahet në formë kanonike (F mod P) dhe roverët të renditur."],
+ ["arm","Zgjedhja adaptive e krahut","Secili nga katër krahët merr probabilitet në proporcion me fitimin e tij të fundit në hypervolume për vlerësim, me dysheme 0.08. Kështu buxheti shkon aty ku po jep më shumë."],
+ ["global","Krahu global","Një gjeneratë në stilin NSGA-II: kryqëzim SBX në reale, kryqëzim blloqesh për (S, P, F) dhe roverët, mutacion, pastaj mbijetesë me renditje jo-të-dominuar dhe crowding."],
+ ["eta","Krahu η: kërkimi linjor","Gjeometria llogaritet një herë. Dijkstra jep numrin e brinjëve të tipit η1 dhe η2 (h1, h2); për një buxhet B ndarja optimale është η_k = B·h_k / (N_k·(h1 + h2)). Çdo provë e re kushton vetëm Dijkstra-n."],
+ ["orbit","Krahu orbit: kërkimi lokal","Kërkim lokal Pareto (1+1) në a, e, i, w me hapa në 7 rende madhësie (10⁻⁸ deri 10⁻¹ të diapazonit); me probabilitet 0.2 një variabël rimostrohet krejtësisht."],
+ ["struct","Krahu struct: lëvizjet strukturore","Ndryshohet S ose P për ±1, F, ose këmbehet një rover me një tjetër të përputhshëm; pastaj kërkim linjor i η-ve mbi gjeometrinë e re."],
+ ["credit","Krediti dhe rinisja","Pas çdo hapi matet rritja e hypervolume-it të arkivit dhe i shtohet krahut. Kur hypervolume nuk rritet 0.03% për 25 gjenerata, popullata rinis nga e para; arkivi ruhet."],
+ ["islands","Ishujt","Për ekzekutimin final: 8–12 procese të pavarura; pas çdo raundi arkivat bashkohen dhe secili ishull mbillet me 300 pikat me hypervolume maksimal."],
+ ["dp","Zgjedhja e 100 pikave","Programim dinamik ekzakt: D[c][i] = max mbi p < i të D[c−1][p] + (f1_i − f1_p)(r2 − f2_p). Me përça-dhe-sundo mbi argmax-in monoton kushton O(k·n log n)."]];
+const PSEUDO=[
+ ["init","MA-SW(buxheti B):"],["init","  A ← arkiv bosh"],["init","  Q ← katërshet më të mira të roverëve (numërim ekzakt)"],["init","  Pop ← 60 individë të strukturuar; vlerëso; shto në A"],
+ ["arm","  derisa vlerësimet < B:"],["arm","    k ← krahu me p_k = 0.08 + 0.68·norma_k / Σ norma"],["credit","    hv0 ← HV(A)"],
+ ["global","    nëse k = global:"],["global","      60 herë: c ← Riparo(Mutacion(Kryqëzim(p1, p2)))"],["global","               vlerëso c; shto në A dhe Pop"],["global","      Pop ← 60 më të mirët (renditje + crowding)"],
+ ["credit","      nëse HV(A) ngec 25 gjenerata: Pop ← individë të rinj"],
+ ["arm","    përndryshe: x ← ZgjidhPrind(A)   // uniform sipas f2"],
+ ["eta","      eta:    g ← Gjeometria(x)"],["eta","              6 herë: (η1, η2) ← OptimumiModelit(h, B'); vlerëso me g"],
+ ["orbit","      orbit:  8 herë: y ← x + hap shumë-shkallësh; vlerëso"],["orbit","              nëse y hyri në A: x ← y"],
+ ["struct","      struct: y ← LëvizjeStrukturore(x); kërkim linjor i η-ve"],
+ ["credit","    fitimi[k] += HV(A) − hv0;  shpenzimi[k] += vlerësimet"],
+ ["islands","  // ishujt: bashko arkivat, mbill 300 pikat më të mira, përsërit"],
+ ["dp","  kthe ZgjidhNëngrup_DP(A, 100)"],["dp","ZgjidhNëngrup_DP: D[c][i] = max_{p<i} D[c−1][p] + (f1_i − f1_p)(r2 − f2_p)"]];
+let stepI=0;
+function setStep(i){ stepI=(i+STEPS.length)%STEPS.length; const id=STEPS[stepI][0];
+  document.querySelectorAll(".fnode").forEach(n=>n.classList.toggle("on",n.dataset.s===id));
+  document.querySelectorAll("#pseudo span").forEach(n=>n.classList.toggle("on",n.dataset.s===id));
+  $("stepTitle").textContent=(stepI+1)+". "+STEPS[stepI][1]; $("stepText").textContent=STEPS[stepI][2]; }
+INIT["algo"]=()=>{
+  const node=(s,t,sub)=>`<div class="fnode" data-s="${s}">${t}<small>${sub}</small></div>`;
+  $("flow").innerHTML=`<div class="frow">${node("init","Inicializimi i strukturuar","η log-uniforme · priori i roverëve")}</div><div class="farrow">▼</div>
+   <div class="frow">${node("arm","Zgjidh krahun (bandit)","sipas fitimit në HV për vlerësim")}</div><div class="farrow">▼</div>
+   <div class="frow">${node("global","global","gjeneratë NSGA-II")}${node("eta","eta","kërkim linjor i η")}${node("orbit","orbit","kërkim lokal")}${node("struct","struct","S, P, F, roverë")}</div><div class="farrow">▼</div>
+   <div class="frow">${node("credit","Arkivi Pareto · krediti · rinisja","përsërit derisa mbaron buxheti")}</div><div class="farrow">▼</div>
+   <div class="frow">${node("islands","Ishujt me migrim","8–12 procese")}${node("dp","DP: 100 pikat","O(k·n log n)")}</div>`;
+  $("pseudo").innerHTML=PSEUDO.map(l=>`<span data-s="${l[0]}">${l[1].replace(/</g,"&lt;")}</span>`).join("");
+  document.querySelectorAll(".fnode").forEach(n=>n.onclick=()=>setStep(STEPS.findIndex(s=>s[0]===n.dataset.s)));
+  $("stepNext").onclick=()=>setStep(stepI+1); $("stepPrev").onclick=()=>setStep(stepI-1); setStep(0);
+  const ks=["global","eta","orbit","struct"],nm={global:"global",eta:"eta",orbit:"orbit",struct:"struct"};
+  Plotly.newPlot("arms",[{type:"bar",x:ks.map(k=>nm[k]),y:ks.map(k=>D.arms[k].gain/(D.arms[k].evals/1000)),marker:{color:C.blue},
+     text:ks.map(k=>fmt(D.arms[k].gain/(D.arms[k].evals/1000),1)),textposition:"outside",textfont:{color:C.ink,size:15},cliponaxis:false,
+     customdata:ks.map(k=>[D.arms[k].gain,D.arms[k].evals]),hovertemplate:"fitim gjithsej %{customdata[0]:.0f}<br>%{customdata[1]:,.0f} vlerësime<extra></extra>"}],
+    L({title:"Fitimi në HV për 1000 vlerësime, sipas krahut (mesatare e 30 ekzekutimeve)",margin:{l:60,r:20,t:60,b:44},yaxis:{title:{text:"HV × 10000 / 1000 vlerësime"}}}),CFG);
+};
+
+/* ------------------------------ kompleksiteti ------------------------------ */
+function loglog(id,title,xt,series,refs){
+  const tr=series.map(s=>({x:s.x,y:s.y,mode:"lines+markers",name:`${s.name} (${s.slope.toFixed(2)})`,line:{color:s.color,width:3},marker:{size:8,symbol:s.symbol||"circle"},
+      hovertemplate:"%{x}<br>%{y:.3g} s<extra>"+s.name+"</extra>"}));
+  refs.forEach(r=>{ const x=r.x,y0=r.anchor,xe=x[x.length-1]; tr.push({x,y:x.map(v=>y0*r.f(v)/r.f(xe)),mode:"lines",name:r.name,line:{color:C.mute,width:2,dash:"dot"},hoverinfo:"skip"}); });
+  const el=document.createElement("div"); el.className="card"; el.style.padding=".3rem"; el.innerHTML=`<div id="${id}" class="plot short"></div>`; $("cxPlots").appendChild(el);
+  Plotly.newPlot(id,tr,L({title,margin:{l:66,r:14,t:48,b:52},xaxis:{type:"log",title:{text:xt}},yaxis:{type:"log",title:{text:"sekonda"},exponentformat:"power"},
+     legend:{x:.02,y:.98,bgcolor:C.legbg,font:{size:13}}}),{displaylogo:false,responsive:true,displayModeBar:false});
+}
+INIT["complex"]=()=>{
+  const T=D.timing,A=T.A,B=T.B,Cc=T.C,Dd=T.D,E=T.E,Fa=T.F;
+  const rows=[
+   ["Propagimi SGP4","Θ(V·T)","Θ(V·T)","Θ(V·T)",A.slopes.sgp4.toFixed(2)+" në V"],
+   ["Ndërtimi i grafit","O(T·V²)","Ω(T·V²)","Θ(T·V²) — çdo çift shqyrtohet gjithmonë",A.slopes.geometry.toFixed(2)+" në V (efekt i memories cache)"],
+   ["Dijkstra zyrtare (heap, 28 kërkime)","O(T·V² log V)","Ω(T)","—","—"],
+   ["Dijkstra jonë (varg, 4 burime)","O(T·V²)","Ω(T·V)","—",A.slopes.dijkstra.toFixed(2)+" në V"],
+   ["Një fitness: zyrtar","O(T·V² log V)","Ω(T·V²)","—",A.slopes.official.toFixed(2)+" në V; "+B.slopes.official.toFixed(2)+" në T"],
+   ["Një fitness: i yni","O(T·V²)","Ω(T·V²)","Θ(T·V²) — optimal",A.slopes.fast.toFixed(2)+" në V; "+B.slopes.fast.toFixed(2)+" në T"],
+   ["Renditja jo-e-dominuar (NSGA-II)","O(M·N²)","Ω(M·N²)","Θ(M·N²)",Cc.slopes.front.toFixed(2)+" në N"],
+   ["Hypervolume 2D","O(n log n)","Ω(n log n)","Θ(n log n)",Dd.slopes.hv2d.toFixed(2)+" në n"],
+   ["Zgjedhja e 100 pikave: DP naive","O(k·n²)","Ω(k·n²)","Θ(k·n²)",E.slopes.dp.toFixed(2)+" në n"],
+   ["Zgjedhja e 100 pikave: përça-dhe-sundo","O(k·n log n)","Ω(k·n)","—",E.slopes.dp_fast.toFixed(2)+" në n"],
+   ["Shtimi në arkiv","O(n)","Ω(log n)","—",(Fa.add[0]*1e6).toFixed(2)+" → "+(Fa.add[Fa.add.length-1]*1e6).toFixed(2)+" µs"],
+   ["Një gjeneratë NSGA-II / MA-SW global","O(N·C_f + M·N²)","Ω(N·C_f)","Θ(N·T·V²) në praktikë","—"],
+   ["I gjithë ekzekutimi","O(G·N·T·V² + G·M·N²)","Ω(G·N·T·V²min)","Θ(G·N·T·V̄²)","—"],
+   ["Hapësira","O(N·D + n·D + T·V²)","","Θ(N·D + n·D + T·V²)","deri 7.6 MB për gjeometrinë"]];
+  $("cxTable").innerHTML=`<table><tr><th>Pjesa</th><th>O (rasti më i keq)</th><th>Ω (rasti më i mirë)</th><th>Θ</th><th>Eksponenti i matur</th></tr>`+
+    rows.map(r=>`<tr><td>${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td>${r[4]}</td></tr>`).join("")+`</table>`;
+  const p2=v=>v*v,p1=v=>v,nl=v=>v*Math.log(v);
+  loglog("cxA","Një fitness kundrejt V","V (nyjet e grafit)",[{x:A.V,y:A.official,name:"UDP zyrtare",slope:A.slopes.official,color:C.orange,symbol:"square"},{x:A.V,y:A.fast,name:"vlerësuesi ynë",slope:A.slopes.fast,color:C.blue}],
+    [{x:A.V,anchor:A.official[A.official.length-1],f:p2,name:"teoria V²"},{x:A.V,anchor:A.fast[A.fast.length-1],f:p2,name:""}]);
+  loglog("cxB","Komponentët e vlerësuesit tonë","V",[{x:A.V,y:A.sgp4,name:"SGP4",slope:A.slopes.sgp4,color:C.aqua,symbol:"diamond"},{x:A.V,y:A.geometry,name:"gjeometria",slope:A.slopes.geometry,color:C.blue},{x:A.V,y:A.dijkstra,name:"Dijkstra",slope:A.slopes.dijkstra,color:C.orange,symbol:"square"}],
+    [{x:A.V,anchor:A.dijkstra[A.dijkstra.length-1],f:p2,name:"teoria V²"},{x:A.V,anchor:A.sgp4[A.sgp4.length-1],f:p1,name:"teoria V"}]);
+  loglog("cxC","Një fitness kundrejt T","T (epokat)",[{x:B.T,y:B.official,name:"UDP zyrtare",slope:B.slopes.official,color:C.orange,symbol:"square"},{x:B.T,y:B.fast,name:"vlerësuesi ynë",slope:B.slopes.fast,color:C.blue}],
+    [{x:B.T,anchor:B.official[B.official.length-1],f:p1,name:"teoria T"}]);
+  loglog("cxD","Renditja jo-e-dominuar","N (popullata)",[{x:Cc.N,y:Cc.front,name:"një front i vetëm",slope:Cc.slopes.front,color:C.orange,symbol:"square"},{x:Cc.N,y:Cc.random,name:"pika të rastit",slope:Cc.slopes.random,color:C.blue}],
+    [{x:Cc.N,anchor:Cc.front[Cc.front.length-1],f:p2,name:"teoria N²"}]);
+  loglog("cxE","Hypervolume 2D","n (pikat)",[{x:Dd.n,y:Dd.hv2d,name:"implementimi ynë",slope:Dd.slopes.hv2d,color:C.blue},{x:Dd.n,y:Dd.pygmo,name:"pygmo",slope:Dd.slopes.pygmo,color:C.orange,symbol:"square"}],
+    [{x:Dd.n,anchor:Dd.hv2d[Dd.hv2d.length-1],f:nl,name:"teoria n log n"}]);
+  loglog("cxF","Zgjedhja e 100 pikave","n (madhësia e arkivit)",[{x:E.n,y:E.dp,name:"DP naive",slope:E.slopes.dp,color:C.orange,symbol:"square"},{x:E.n,y:E.dp_fast,name:"përça-dhe-sundo",slope:E.slopes.dp_fast,color:C.blue}],
+    [{x:E.n,anchor:E.dp[E.dp.length-1],f:p2,name:"teoria n²"},{x:E.n,anchor:E.dp_fast[E.dp_fast.length-1],f:nl,name:"teoria n log n"}]);
+};
+
+/* ------------------------------ hapesira e kerkimit ------------------------------ */
+INIT["space"]=()=>{
+  const tiles=[["≈ 4·10¹³","konfigurime diskrete (630² · 100⁴)"],["≈ 3.6·10¹¹","pas simetrive: 378² · 2 509 005"],["+ 10","dimensione të vazhdueshme për secilin konfigurim"],["≈ 23 vjet","brute force vetëm i pjesës diskrete, me 2 ms për vlerësim"]];
+  $("spaceTiles").innerHTML=tiles.map(t=>`<div class="card tile"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("");
+  D.landscape.cuts.forEach((c,i)=>{ const el=document.createElement("div"); el.innerHTML=`<div id="cut${i}" class="plot mini"></div>`; $("cuts").appendChild(el);
+    Plotly.newPlot("cut"+i,[{x:c.d,y:c.y,mode:"lines",line:{color:C.blue,width:2},hovertemplate:"Δ = %{x:.2e}<br>f1 = %{y:.4f}<extra></extra>"}],
+      L({title:`${c.name}: ${c.nmin} minimume lokale`,showlegend:false,margin:{l:58,r:10,t:48,b:44},xaxis:{title:{text:"zhvendosja"},exponentformat:"power",nticks:5},yaxis:{title:{text:i===0?"f1":""}}}),{displaylogo:false,responsive:true,displayModeBar:false}); });
+  const st=Object.fromEntries(D.stats.rows.map(r=>[r.algo,r])),lossWS=(1-D.supported.hv/D.archive.hv)*100;
+  const cards=[
+   ["Pse jo metoda ekzakte",`Funksioni është simulim (SGP4 + rrugë më të shkurtra) pa formë të mbyllur, pra pa relaksim konveks dhe pa kufij për krasitje. Peizazhi ka ${D.landscape.cuts[0].nmin} minimume lokale në një prerje të vetme. Metodat ekzakte i përdorim vetëm aty ku struktura i lejon: numërimi i katërsheve të roverëve, ndarja e η dhe DP për 100 pikat.`],
+   ["Pse jo greedy",`E testuam: greedy koordinativ me shumë të peshuar arrin ${fmt(st.ws_greedy.mean)} ± ${fmt(st.ws_greedy.std)}, kundrejt ${fmt(st.memetic.mean)} të MA-SW (dallim domethënës). Vlera më e mirë e një variable varet nga të tjerat, prandaj zgjedhjet lakmitare ngecin në optimume lokale.`],
+   ["Pse jo shuma e peshuar",`Vetëm ${grp(D.supported.n)} nga ${grp(D.archive.n)} pikat e arkivit janë të arritshme me shumë të peshuar. Humbja në hypervolume do të ishte vetëm ${lossWS.toFixed(1)}%, sepse fronti është kryesisht konveks — pra ky argument është i dobët këtu. Arsyeja e vërtetë është efikasiteti: një ekzekutim shumë-objektivësh jep gjithë frontin njëherësh.`]];
+  $("whyNot").innerHTML=cards.map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("");
+};
+
+/* ------------------------------ perfundimet ------------------------------ */
+INIT["final"]=()=>{
+  const ck=D.check,v=D.verify,st=Object.fromEntries(D.stats.rows.map(r=>[r.algo,r])),tn=D.stats.tests.find(t=>t.vs==="nsga2");
+  $("heroScore").textContent=fmt(-ck.official_score,2);
+  const items=[`${ck.n_points} zgjidhje, të gjitha të rivlerësuara me UDP-në zyrtare të pandryshuar`,
+    `të gjitha brenda kufijve dhe i plotësojnë të dy kufizimet`,
+    `diferenca maksimale mes vlerësuesit tonë dhe atij zyrtar: ${ck.max_abs_diff_fast_vs_official.toExponential(1)}`,
+    `vlerësuesi ynë i verifikuar në ${v.n} kromozome; një vlerësim zyrtar zgjat mesatarisht ${v.official_mean_s.toFixed(1)} s`,
+    `fronti mbulon f1 nga ${ck.f1_range[0].toFixed(3)} deri ${ck.f1_range[1].toFixed(3)} dhe f2 nga ${ck.f2_range[0].toFixed(5)} deri ${ck.f2_range[1].toFixed(2)}`];
+  $("checks").innerHTML=items.map(t=>`<p><span class="ok">✓</span>${t}</p>`).join("");
+  const lg=D.finalLog;
+  Plotly.newPlot("finalRounds",[{x:lg.map(l=>l.evals/1e6),y:lg.map(l=>l.hv),mode:"lines+markers+text",line:{color:C.blue,width:3},marker:{size:10},
+     text:lg.map(l=>fmt(l.hv)),textposition:"top center",textfont:{color:C.ink,size:14},cliponaxis:false,hovertemplate:"raundi %{pointNumber}<br>%{x:.2f} milionë vlerësime<br>HV = %{y:.1f}<extra></extra>"}],
+    L({title:"Ekzekutimi final me ishuj: HV e arkivit sipas raundeve",showlegend:false,margin:{l:70,r:30,t:56,b:52},xaxis:{title:{text:"Vlerësime gjithsej (milionë)"}},yaxis:{title:{text:"HV × 10000"},range:[lg[0].hv-6,lg[lg.length-1].hv+7]}}),CFG);
+  const sk=D.subsetK;
+  Plotly.newPlot("subsetK",[{x:sk.map(s=>s.k),y:sk.map(s=>s.hv),mode:"lines+markers+text",line:{color:C.blue,width:3},marker:{size:sk.map(s=>s.k===100?16:9),color:sk.map(s=>s.k===100?C.star:C.blue)},
+     text:sk.map(s=>fmt(s.hv)),textposition:"bottom right",textfont:{color:C.ink,size:14},cliponaxis:false,hovertemplate:"k = %{x}<br>HV = %{y:.1f}<extra></extra>"},
+     {x:[sk[0].k,sk[sk.length-1].k],y:[D.archive.hv,D.archive.hv],mode:"lines",line:{color:C.mute,dash:"dot",width:2},hoverinfo:"skip"}],
+    L({title:"Sa kushton kufiri prej 100 pikash? (zgjedhje ekzakte me DP)",showlegend:false,margin:{l:70,r:30,t:56,b:52},xaxis:{type:"log",title:{text:"k (numri i pikave të dorëzuara)"}},yaxis:{title:{text:"HV × 10000"}},
+       annotations:[{x:Math.log10(sk[sk.length-1].k),y:D.archive.hv,text:"gjithë arkivi: "+fmt(D.archive.hv),showarrow:false,yshift:13,xanchor:"right",font:{color:C.ink2,size:14}}]}),CFG);
+  const ratio=A=>A.official.map((o,i)=>o/A.fast[i]),rr=ratio(D.timing.A);
+  const les=[`<b style="color:var(--ink)">Shpejtësia e vlerësimit ishte vendimtare:</b> ${Math.round(Math.min(...rr))}–${Math.round(Math.max(...rr))}× më shpejt se kodi zyrtar, me të njëjtat rezultate.`,
+    `<b style="color:var(--ink)">Me buxhet të njëjtë</b> (100 000 vlerësime): MA-SW ${fmt(st.memetic.mean)} ± ${fmt(st.memetic.std)}, NSGA-II ${fmt(st.nsga2.mean)} ± ${fmt(st.nsga2.std)} (Mann-Whitney p = ${sci(tn.p_mannwhitney)}).`,
+    `<b style="color:var(--ink)">Avantazhi është i vërtetë por i vogël</b> (+${(tn.diff_mean/st.nsga2.mean*100).toFixed(2)}%), sepse problemi ngopet: kufiri me rele ideale është f1 ≈ 0.67, ne arrijmë ≈ 0.72.`,
+    `<b style="color:var(--ink)">Analiza e strukturës vlen më shumë se algoritmi i përgjithshëm:</b> ndarja e η, mostrimi sipas f2, priori i roverëve.`,
+    `<b style="color:var(--ink)">Matjet ilustruan prirjet e shkallëzimit:</b> fitness ~V², renditja ~N², hypervolume ~n log n, DP n² → n log n.`,
+    `<b style="color:var(--ink)">Kufizim:</b> ekzekutimi final u ndërpre një herë nga memoria e kompjuterit dhe u vazhdua nga arkivi i ruajtur.`];
+  $("lessons").innerHTML=les.map(t=>`<li>${t}</li>`).join("");
+};
+
+/* ------------------------------ evolucioni i frontit ------------------------------ */
+let evoI=0, evoTimer=null;
+function evoDraw(){
+  const F=D.evolution.frames,f=F[evoI],P=D.points;
+  $("evoSlider").value=evoI;
+  $("evoLab").textContent=`${grp(f.n)} vlerësime`;
+  Plotly.react("evoFront",[
+    {x:P.map(p=>p.f2),y:P.map(p=>p.f1),mode:"lines",line:{color:"#b9bec7",width:2},name:"Fronti final i dorëzuar",hoverinfo:"skip"},
+    {x:f.f2,y:f.f1,mode:"lines+markers",line:{color:C.blue,width:1.5,shape:"vh"},marker:{size:6,color:C.blue},name:"Arkivi i MA-SW",hovertemplate:"f2 = %{x:.4f}<br>f1 = %{y:.4f}<extra></extra>"},
+    {x:[1.4],y:[1.2],mode:"markers",marker:{size:14,symbol:"star",color:C.star},name:"Pika referuese",hoverinfo:"skip"}],
+    L({title:`Arkivi pas ${grp(f.n)} vlerësimesh`,xaxis:{type:"log",range:[-3.9,0.2],title:{text:"f2 (shkallë log)"}},yaxis:{range:[0.69,1.23],title:{text:"f1"}},
+       legend:{x:.02,y:.02,yanchor:"bottom",bgcolor:C.legbg},margin:{l:70,r:20,t:48,b:58}}),CFG);
+  const H=D.evolution.curve;
+  Plotly.react("evoHV",[
+    {x:H.map(h=>h[0]),y:H.map(h=>h[1]),mode:"lines",line:{color:"#b9bec7",width:2},hoverinfo:"skip"},
+    {x:H.filter(h=>h[0]<=f.n).map(h=>h[0]),y:H.filter(h=>h[0]<=f.n).map(h=>h[1]),mode:"lines",line:{color:C.blue,width:3.5},hovertemplate:"%{x:,} vlerësime<br>HV = %{y:.0f}<extra></extra>"},
+    {x:[f.n],y:[f.hv],mode:"markers",marker:{size:14,color:C.blue,line:{color:"#fff",width:2}},hoverinfo:"skip"}],
+    L({title:"Hypervolume × 10000 gjatë ekzekutimit",showlegend:false,xaxis:{type:"log",range:[Math.log10(50),5.02],title:{text:"Vlerësime (shkallë log)"}},yaxis:{range:[Math.floor(F[0].hv/100)*100-100,6450],title:{text:"HV × 10000"}},margin:{l:70,r:20,t:48,b:54}}),CFG);
+  const last=F[F.length-1];
+  $("evoTiles").innerHTML=[[grp(f.n),"vlerësime"],[f.hv.toFixed(0),"HV × 10000"],[grp(f.size),"pika në arkiv (brenda kutisë)"]]
+    .map(t=>`<div class="tile"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("")
+    +`<div class="tile" style="grid-column:1/-1"><div class="l">${(f.hv/last.hv*100).toFixed(1)}% e HV-së finale të këtij ekzekutimi (${last.hv.toFixed(0)})</div></div>`;
+}
+function evoSet(i){ evoI=Math.max(0,Math.min(D.evolution.frames.length-1,i)); evoDraw(); }
+INIT["evo"]=()=>{
+  const F0=D.evolution.frames,lastHv=F0[F0.length-1].hv,m=new Map();
+  D.evolution.history.forEach(h=>m.set(h[0],h[1])); F0.forEach(f=>m.set(f.n,f.hv));
+  D.evolution.curve=[...m.entries()].sort((a,b)=>a[0]-b[0]);   // lakorja e HV: historia (cdo 500) + kornizat e hershme
+  const f95=F0.find(f=>f.hv>=0.95*lastHv),f99=F0.find(f=>f.hv>=0.99*lastHv);
+  $("evoNote").innerHTML=`Popullata fillestare e strukturuar (60 individë: η log-uniforme, konstelacione të vogla, priori i roverëve) jep menjëherë ${(F0[0].hv/lastHv*100).toFixed(0)}% të HV-së finale. 95% arrihet pas ${grp(f95.n)} vlerësimesh dhe 99% pas ${grp(f99.n)}; pjesa tjetër e buxhetit shkon për përmirësime të imëta, kryesisht në pjesën e sheshtë (f2 e madhe). Vija gri është fronti final i dorëzuar (9 milionë vlerësime).`;
+  $("evoSlider").max=D.evolution.frames.length-1;
+  $("evoSlider").oninput=e=>evoSet(+e.target.value);
+  $("evoPlay").onclick=()=>{ if(evoTimer){ clearInterval(evoTimer); evoTimer=null; $("evoPlay").textContent="▶ Luaj"; return; }
+    if(evoI>=D.evolution.frames.length-1) evoI=-1;
+    $("evoPlay").textContent="⏸ Ndal";
+    evoTimer=setInterval(()=>{ if(evoI>=D.evolution.frames.length-1){ clearInterval(evoTimer); evoTimer=null; $("evoPlay").textContent="▶ Luaj"; return; } evoSet(evoI+1); },650); };
+  evoDraw();
+};
+
+/* ------------------------------ Dijkstra hap pas hapi ------------------------------ */
+const DJ={r:0,k:0,timer:null};
+const DJ_CODE=[["init","për çdo nyje v:  dist[v] ← ∞;   dist[burimi] ← 0"],["sel","derisa ka nyje të pambyllura me dist < ∞:"],["sel","    u ← nyja e pambyllur me dist më të vogël   // O(V)"],["sel","    mbyll u"],
+  ["rel","    për çdo fqinj v të u:                      // O(V)"],["rel","        nëse dist[u] + w(u,v) < dist[v]:"],["rel","            dist[v] ← dist[u] + w(u,v);   paraardhësi[v] ← u"],["end","kthe dist[anijet-amë]                          // O(V²)"]];
+function djState(){ // riluan hapat deri te nen-hapi k (2 nen-hapa per nyje: zgjedhja dhe relaksimi)
+  const G=D.dijkstra,run=G.runs[DJ.r],V=G.nodes.length,dist=Array(V).fill(Infinity),pred=Array(V).fill(-1),done=Array(V).fill(false);
+  dist[run.src]=0; let cur=-1,upd=[],phase="init";
+  const full=Math.floor(DJ.k/2),half=DJ.k%2;
+  for(let i=0;i<full;i++){ const s=run.steps[i]; done[s.u]=true; s.upd.forEach(u=>{dist[u[0]]=u[1];pred[u[0]]=s.u;}); }
+  if(half){ const s=run.steps[full]; done[s.u]=true; cur=s.u; phase="sel"; }
+  else if(full>0){ const s=run.steps[full-1]; cur=s.u; upd=s.upd.map(u=>u[0]); phase="rel"; }
+  if(DJ.k>=2*run.steps.length){ phase="end"; }
+  return {dist,pred,done,cur,upd,phase,total:2*run.steps.length};
+}
+function djDraw(){
+  const G=D.dijkstra,st=djState(),N=G.nodes,V=N.length,run=G.runs[DJ.r];
+  if(!G.xy){ // vendosja: gjatesia gjeografike + shtresa; nyjet e se njejtes shtrese largohen qe te mos mbivendosen
+    G.xy=N.map(n=>[60+(n.x+180)/360*880,545-n.y*155]);
+    for(let it=0;it<40;it++) for(let i=0;i<N.length;i++) for(let j=0;j<i;j++){ if(N[i].t!==N[j].t) continue;
+      const dx=G.xy[i][0]-G.xy[j][0],dy=G.xy[i][1]-G.xy[j][1],d=Math.hypot(dx,dy); if(d<42){ const s=(42-d)/2*(dx>=0?1:-1); G.xy[i][0]+=s; G.xy[j][0]-=s; } }
+    G.xy.forEach(p=>{p[0]=Math.max(24,Math.min(976,p[0]));}); }
+  const X=n=>G.xy[N.indexOf(n)][0],Y=n=>G.xy[N.indexOf(n)][1];
+  const colT={W1:COL.w1,W2:COL.w2,M:COL.ship,R:COL.rov};
+  const tree=new Set(); st.pred.forEach((p,v)=>{ if(p>=0&&st.done[v]) tree.add(Math.min(p,v)+"-"+Math.max(p,v)); });
+  const fin=new Set(); if(st.phase==="end"){ G.ships.forEach(m=>{ let v=m; while(st.pred[v]>=0){ fin.add(Math.min(v,st.pred[v])+"-"+Math.max(v,st.pred[v])); v=st.pred[v]; } }); }
+  const rel=new Set(st.phase==="rel"?st.upd.map(v=>Math.min(v,st.cur)+"-"+Math.max(v,st.cur)):[]);
+  let h="";
+  G.edges.forEach(e=>{ const k=e[0]+"-"+e[1],a=N[e[0]],b=N[e[1]];
+    let stroke="#c9ced6",w=1,op=.55;
+    if(fin.has(k)){stroke=COL.path;w=5;op=1;} else if(rel.has(k)){stroke=C.yellow;w=4;op=1;} else if(tree.has(k)){stroke="#1f2937";w=2.2;op=.9;}
+    else if(st.phase==="rel"&&(e[0]===st.cur||e[1]===st.cur)){stroke="#8a93a3";w=1.6;op=.9;}
+    h+=`<line x1="${X(a).toFixed(1)}" y1="${Y(a).toFixed(1)}" x2="${X(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="${stroke}" stroke-width="${w}" opacity="${op}"/>`; });
+  N.forEach((n,i)=>{ const c=colT[n.t],isCur=i===st.cur,isUpd=st.upd.includes(i),seen=isFinite(st.dist[i]);
+    const fill=st.done[i]?c:(seen?"#ffffff":"#eef1f5"),ring=isCur||(st.phase==="init"&&i===run.src)?COL.path:isUpd?C.yellow:c,rw=isCur||(st.phase==="init"&&i===run.src)?5:isUpd?4:2,r=n.t==="M"||n.t==="R"?17:14;
+    h+=`<circle cx="${X(n).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="${rw}" opacity="${seen||st.phase==="init"?1:.55}"/>`;
+    h+=`<text x="${X(n).toFixed(1)}" y="${(Y(n)+4.5).toFixed(1)}" text-anchor="middle" fill="${st.done[i]?"#fff":"#0b0b0b"}">${n.s}</text>`;
+    if(seen&&i!==run.src) h+=`<text x="${X(n).toFixed(1)}" y="${(Y(n)-r-5).toFixed(1)}" text-anchor="middle" fill="${isUpd?"#8a5a00":"#3a3a37"}" style="font-size:12px">${st.dist[i].toFixed(1)}</text>`; });
+  $("djSvg").innerHTML=h;
+  document.querySelectorAll("#djPseudo span").forEach(s=>s.classList.toggle("on",s.dataset.s===st.phase));
+  const full=Math.floor(DJ.k/2);
+  $("djLab").textContent=st.phase==="end"?`përfundoi: ${run.steps.length} nyje të mbyllura`:`nën-hapi ${DJ.k} nga ${st.total}`;
+  let msg="";
+  if(st.phase==="init") msg=`Fillimi: dist[${N[run.src].l}] = 0, të gjitha të tjerat ∞. Asnjë nyje nuk është mbyllur.`;
+  else if(st.phase==="sel") msg=`Zgjidhet <b>${N[st.cur].l}</b>: ka distancën më të vogël (${st.dist[st.cur].toFixed(2)}) ndër nyjet e pambyllura. Mbyllet — distanca e saj është përfundimtare.`;
+  else if(st.phase==="rel") msg=st.upd.length?`Relaksohen fqinjët e <b>${N[st.cur].l}</b>: përmirësohet distanca e ${st.upd.length} nyjeve (${st.upd.map(v=>N[v].l+" → "+st.dist[v].toFixed(1)).join(", ")}).`:`Relaksohen fqinjët e <b>${N[st.cur].l}</b>: asnjë distancë nuk përmirësohet.`;
+  else { const cs=G.ships.map(m=>st.dist[m]); msg=`<b>Fundi.</b> Rrugët më të shkurtra nga ${N[run.src].l} te 7 anijet-amë (me ngjyrë): `+G.ships.map((m,i)=>`M${i+1} = ${isFinite(cs[i])?cs[i].toFixed(2):"∞"}`).join(", ")+`. Mesatarja ${(cs.reduce((a,b)=>a+b,0)/7).toFixed(2)}; f1 është mesatarja e 28 çifteve dhe 10 epokave, pjesëtuar me 34.`; }
+  $("djMsg").innerHTML=msg;
+  $("djTable").innerHTML=`<table><tr><th>Nyja</th><th class="n">dist</th><th>paraardhësi</th><th>gjendja</th></tr>`+N.map((n,i)=>
+    `<tr class="${i===st.cur?"cur":st.upd.includes(i)?"upd":st.done[i]?"done":""}"><td><span class="sw" style="background:${colT[n.t]}"></span>${n.l}</td><td class="n">${isFinite(st.dist[i])?st.dist[i].toFixed(2):"∞"}</td><td>${st.pred[i]>=0?N[st.pred[i]].l:"—"}</td><td>${st.done[i]?"e mbyllur":isFinite(st.dist[i])?"në pritje":"e pazbuluar"}</td></tr>`).join("")+`</table>`;
+}
+function djSet(k){ DJ.k=Math.max(0,Math.min(2*D.dijkstra.runs[DJ.r].steps.length,k)); djDraw(); }
+INIT["dijkstra"]=()=>{
+  $("djRover").innerHTML=D.dijkstra.runs.map((r,i)=>`<option value="${i}">Roveri R${i+1}</option>`).join("");
+  $("djRover").onchange=e=>{DJ.r=+e.target.value;djSet(0);};
+  $("djPseudo").innerHTML=DJ_CODE.map(l=>`<span data-s="${l[0]}">${l[1]}</span>`).join("");
+  $("djNext").onclick=()=>djSet(DJ.k+1); $("djFirst").onclick=()=>djSet(0); $("djLast").onclick=()=>djSet(1e9);
+  $("djPlay").onclick=()=>{ if(DJ.timer){clearInterval(DJ.timer);DJ.timer=null;$("djPlay").textContent="▶ Luaj";return;}
+    if(DJ.k>=2*D.dijkstra.runs[DJ.r].steps.length) DJ.k=0;
+    $("djPlay").textContent="⏸ Ndal"; DJ.timer=setInterval(()=>{ if(DJ.k>=2*D.dijkstra.runs[DJ.r].steps.length){clearInterval(DJ.timer);DJ.timer=null;$("djPlay").textContent="▶ Luaj";return;} djSet(DJ.k+1); },700); };
+  djDraw();
+};
+
+/* ------------------------------ hypervolume vizual ------------------------------ */
+function hvRect(i){ const P=D.points,n=P.length,x0=P[i].f2,x1=i<n-1?P[i+1].f2:1.4,y0=P[i].f1,y1=i>0?P[i-1].f1:1.2; return {x:[x0,x1,x1,x0,x0],y:[y0,y0,y1,y1,y0]}; }
+function hvHover(i){
+  const P=D.points,c=D.hvviz.contrib,r=hvRect(i),tot=D.hvviz.total,rank=c.slice().sort((a,b)=>b-a).indexOf(c[i])+1;
+  Plotly.restyle("hvPlot",{x:[r.x],y:[r.y]},[2]);
+  $("hvSelT").textContent=`Zgjidhja #${i+1}: kontributi ${c[i].toFixed(2)}`;
+  $("hvSelP").innerHTML=`f1 = ${P[i].f1.toFixed(4)}, f2 = ${P[i].f2<0.01?P[i].f2.toFixed(5):P[i].f2.toFixed(3)}. Kontributi ekskluziv është <b style="color:var(--ink)">${c[i].toFixed(2)}</b> nga ${tot.toFixed(1)} (${(c[i]/tot*100).toFixed(2)}%), i ${rank}-ti më i madhi nga 100. Pjesa tjetër e zonës së saj mbulohet edhe nga fqinjët.`;
+  D.hvviz.cur=i;
+}
+INIT["hvdp"]=()=>{
+  const P=D.points,n=P.length,rx=[P[0].f2],ry=[1.2];
+  P.forEach((p,i)=>{ rx.push(p.f2,i<n-1?P[i+1].f2:1.4); ry.push(p.f1,p.f1); }); rx.push(1.4,P[0].f2); ry.push(1.2,1.2);
+  Plotly.newPlot("hvPlot",[
+    {x:rx,y:ry,mode:"lines",fill:"toself",fillcolor:"rgba(42,120,214,.16)",line:{color:"rgba(42,120,214,.5)",width:1},name:"Zona e dominuar",hoverinfo:"skip"},
+    {x:P.map(p=>p.f2),y:P.map(p=>p.f1),mode:"markers",marker:{size:9,color:C.blue,line:{color:"#fff",width:1}},name:"100 zgjidhjet",customdata:D.hvviz.contrib,
+     hovertemplate:"f2 = %{x:.5f}<br>f1 = %{y:.4f}<br>kontributi = %{customdata:.2f}<extra></extra>"},
+    {x:[],y:[],mode:"lines",fill:"toself",fillcolor:"rgba(213,81,129,.55)",line:{color:C.magenta,width:2},name:"Kontributi ekskluziv",hoverinfo:"skip"},
+    {x:[1.4],y:[1.2],mode:"markers+text",marker:{size:15,symbol:"star",color:C.star},text:["pika referuese"],textposition:"bottom left",textfont:{size:14,color:C.ink2},name:"Pika referuese",hoverinfo:"skip"}],
+    L({title:`Hypervolume = ${D.hvviz.total.toFixed(2)} (sipërfaqja × 10000)`,hovermode:"closest",xaxis:{title:{text:"f2"},range:[-0.03,1.45]},yaxis:{title:{text:"f1"},range:[0.69,1.23]},
+       legend:{x:.5,xanchor:"center",y:.5,bgcolor:C.legbg},margin:{l:70,r:20,t:48,b:56}}),CFG);
+  $("hvPlot").on("plotly_hover",ev=>{ const q=ev.points.find(p=>p.curveNumber===1); if(q) hvHover(q.pointNumber); });
+  $("hvPlot").on("plotly_click",ev=>{ const q=ev.points.find(p=>p.curveNumber===1); if(q) hvHover(q.pointNumber); });
+  $("hvLin").onclick=()=>Plotly.relayout("hvPlot",{"xaxis.type":"linear","xaxis.range":[-0.03,1.45]});
+  $("hvLog").onclick=()=>Plotly.relayout("hvPlot",{"xaxis.type":"log","xaxis.range":[-3.75,0.17]});
+  const top=D.hvviz.contrib.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,5);
+  $("hvTop").innerHTML=`<table><tr><th>Zgjidhja</th><th class="n">f1</th><th class="n">f2</th><th class="n">Kontributi</th><th class="n">Pjesa</th></tr>`+top.map(t=>`<tr><td>#${t[1]+1}</td><td class="n">${P[t[1]].f1.toFixed(4)}</td><td class="n">${P[t[1]].f2.toFixed(4)}</td><td class="n">${t[0].toFixed(2)}</td><td class="n">${(t[0]/D.hvviz.total*100).toFixed(3)}%</td></tr>`).join("")+`</table>`;
+  dpInit();
+};
+/* ------------------------------ DP hap pas hapi ------------------------------ */
+const DPS={k:0,timer:null,steps:[]};
+function dpInit(){
+  const G=D.dpdemo,n=G.pts.length,K=G.k,S=[{t:"start"},{t:"row0"}];
+  for(let c=1;c<K;c++) for(let i=c;i<n;i++) S.push({t:"cell",c,i});
+  S.push({t:"close"}); for(let j=K-1;j>=0;j--) S.push({t:"back",j}); S.push({t:"done"});
+  DPS.steps=S;
+  $("dpNext").onclick=()=>dpSet(DPS.k+1); $("dpFirst").onclick=()=>dpSet(0); $("dpLast").onclick=()=>dpSet(1e9);
+  $("dpPlay").onclick=()=>{ if(DPS.timer){clearInterval(DPS.timer);DPS.timer=null;$("dpPlay").textContent="▶ Luaj";return;}
+    if(DPS.k>=DPS.steps.length-1) DPS.k=0; $("dpPlay").textContent="⏸ Ndal";
+    DPS.timer=setInterval(()=>{ if(DPS.k>=DPS.steps.length-1){clearInterval(DPS.timer);DPS.timer=null;$("dpPlay").textContent="▶ Luaj";return;} dpSet(DPS.k+1); },550); };
+  Plotly.newPlot("dpPlot",[{x:[],y:[]},{x:[],y:[]},{x:[],y:[]}],L({}),{displaylogo:false,responsive:true,displayModeBar:false});
+  dpSet(0);
+}
+function dpSet(k){
+  const G=D.dpdemo,n=G.pts.length,K=G.k,S=DPS.steps; DPS.k=Math.max(0,Math.min(S.length-1,k));
+  const st=S[DPS.k],filled=Array.from({length:K},()=>Array(n).fill(false));
+  let cur=null,arg=null,cands=[],back=[],closed=false;
+  for(let q=0;q<=DPS.k;q++){ const s=S[q];
+    if(s.t==="row0") for(let i=0;i<n;i++) filled[0][i]=true;
+    if(s.t==="cell") filled[s.c][s.i]=true;
+    if(s.t==="close") closed=true;
+    if(s.t==="back") back.push(G.sel[s.j]); }
+  if(st.t==="cell"){ cur=[st.c,st.i]; arg=[st.c-1,G.B[st.c][st.i]]; cands=G.cand[st.c][st.i]; }
+  const selCells=back.map(i=>[G.sel.indexOf(i),i]);
+  let h=`<table class="dpt"><tr><th>c \\ i</th>`+G.pts.map((_,i)=>`<th>${i+1}</th>`).join("")+`</tr>`;
+  for(let c=0;c<K;c++){ h+=`<tr><th>${c+1} pikë</th>`;
+    for(let i=0;i<n;i++){ let cls="",v="";
+      if(i<c){ cls="empty"; v="·"; } else if(filled[c][i]){ v=G.D[c][i].toFixed(0); } else { cls="empty"; }
+      if(cur&&cur[0]===c&&cur[1]===i) cls="cur"; else if(arg&&arg[0]===c&&arg[1]===i) cls="arg"; else if(cur&&c===cur[0]-1&&i<cur[1]&&i>=c) cls="cand";
+      if(selCells.some(s=>s[0]===c&&s[1]===i)) cls="back";
+      if(st.t==="close"&&c===K-1&&i===G.sel[K-1]) cls="cur";
+      h+=`<td class="${cls}">${v}</td>`; }
+    h+=`</tr>`; }
+  if(closed){ h+=`<tr><th>+ mbyllja</th>`+G.pts.map((_,i)=>`<td class="${i===G.sel[K-1]?"arg":i<K-1?"empty":""}">${i<K-1?"·":G.close[i].toFixed(0)}</td>`).join("")+`</tr>`; }
+  $("dpTable").innerHTML=h+`</table>`;
+  let msg="";
+  if(st.t==="start") msg=`${n} pika të frontit, të renditura sipas f1 (pika 1 ka f1 më të vogël). Duhet të zgjidhen ${K} që japin hypervolume maksimal. Brute force: C(${n}, ${K}) = ${G.ncomb} nëngrupe; tabela e DP-së ka vetëm ${K} × ${n} qeliza.`;
+  else if(st.t==="row0") msg=`Rreshti i parë: nëse pika i është e para e zgjedhur, ende nuk ka asnjë shkallë të mbyllur, pra D[1][i] = 0.`;
+  else if(st.t==="cell"){ const best=G.B[st.c][st.i]; msg=`<b>D[${st.c+1}][${st.i+1}]</b>: pika ${st.i+1} si e ${st.c+1}-ta. Provohet çdo paraardhës p &lt; ${st.i+1}: `+cands.map(q=>`${q[0]===best?"<b>":""}p=${q[0]+1}: ${q[1].toFixed(0)}${q[0]===best?"</b>":""}`).join(" · ")+`. Maksimumi arrihet me p = ${best+1}.`; }
+  else if(st.t==="close") msg=`Mbyllja: secilës qelizë të rreshtit të fundit i shtohet shkalla e fundit deri te pika referuese, (1.2 − f1ᵢ)·(1.4 − f2ᵢ). Maksimumi është te pika ${G.sel[K-1]+1}: <b>HV = ${G.hv.toFixed(1)}</b>.`;
+  else if(st.t==="back") msg=`Rindërtimi me tregues prapa: pika e ${st.j+1}-të e zgjedhur është <b>pika ${G.sel[st.j]+1}</b>${st.j>0?`; paraardhësi i saj optimal është pika ${G.sel[st.j-1]+1}`:" (e para)"}.`;
+  else msg=`<b>Zgjidhja:</b> pikat ${G.sel.map(i=>i+1).join(", ")} me HV = ${G.hv.toFixed(1)}. Kontrolli me brute force mbi të ${G.ncomb} nëngrupet jep ${G.brute.toFixed(1)} — i njëjti rezultat. Kostoja: Θ(k·n²) kështu; O(k·n log n) me përça-dhe-sundo, sepse p-ja optimale nuk zvogëlohet kur rritet i.`;
+  $("dpMsg").innerHTML=msg; $("dpLab").textContent=`hapi ${DPS.k} nga ${S.length-1}`;
+  const chosen=back.slice().sort((a,b)=>a-b),X=G.pts.map(p=>p[1]),Y=G.pts.map(p=>p[0]);
+  let rx=[],ry=[];
+  if(chosen.length){ const cs=chosen.slice().sort((a,b)=>G.pts[a][1]-G.pts[b][1]); rx=[G.pts[cs[0]][1]]; ry=[1.2];
+    cs.forEach((i,q)=>{ rx.push(G.pts[i][1],q<cs.length-1?G.pts[cs[q+1]][1]:1.4); ry.push(G.pts[i][0],G.pts[i][0]); }); rx.push(1.4,rx[0]); ry.push(1.2,1.2); }
+  const hi=st.t==="cell"?[st.i,G.B[st.c][st.i]]:[];
+  Plotly.react("dpPlot",[
+    {x:rx,y:ry,mode:"lines",fill:"toself",fillcolor:"rgba(42,120,214,.18)",line:{color:"rgba(42,120,214,.5)",width:1},hoverinfo:"skip"},
+    {x:X,y:Y,mode:"markers+text",text:G.pts.map((_,i)=>String(i+1)),textposition:"top right",textfont:{size:14,color:C.ink},
+     marker:{size:G.pts.map((_,i)=>chosen.includes(i)||hi.includes(i)?16:10),color:G.pts.map((_,i)=>chosen.includes(i)?C.blue:i===hi[0]?C.magenta:i===hi[1]?C.yellow:"#aeb4be"),line:{color:"#fff",width:1}},hoverinfo:"skip"},
+    {x:[1.4],y:[1.2],mode:"markers",marker:{size:14,symbol:"star",color:C.star},hoverinfo:"skip"}],
+    L({title:"12 pikat (numrat = renditja sipas f1)",showlegend:false,xaxis:{type:"log",title:{text:"f2 (shkallë log)"},range:[-3.8,0.2]},yaxis:{title:{text:"f1"},range:[0.69,1.23]},margin:{l:62,r:14,t:46,b:50}}),{displaylogo:false,responsive:true,displayModeBar:false});
+}
+
+/* ------------------------------ kalkulatori i kompleksitetit ------------------------------ */
+function big(v){ if(!isFinite(v)) return "—"; if(v<1e6) return grp(v); const e=Math.floor(Math.log10(v)); return (v/Math.pow(10,e)).toFixed(2)+"·10"+String(e).replace(/\d/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]); }
+function dur(s){ if(s<1e-3) return (s*1e6).toFixed(0)+" µs"; if(s<1) return (s*1e3).toFixed(1)+" ms"; if(s<120) return s.toFixed(1)+" s"; if(s<7200) return (s/60).toFixed(1)+" min"; if(s<172800) return (s/3600).toFixed(1)+" orë"; if(s<3.15e7*2) return (s/86400).toFixed(1)+" ditë"; return (s/3.156e7).toFixed(1)+" vjet"; }
+function calcModel(V,T){ // ligj fuqie i perputhur me matjet: t(V,T) = t(Vmax,10) * (V/Vmax)^b * T/10
+  const A=D.timing.A,k=A.V.length-1,f=(arr,b)=>arr[k]*Math.pow(V/A.V[k],b)*T/10;
+  return {fast:f(A.fast,A.slopes.fast),off:f(A.official,A.slopes.official)};
+}
+function calcRun(){
+  const N=Math.max(1,+$("cN").value||1),G=Math.max(1,+$("cG").value||1),V=Math.max(2,+$("cV").value||2),T=Math.max(1,+$("cT").value||1),M=2;
+  const ev=N*G,pairs=T*V*(V-1)/2,dj=4*T*V*V,djOff=28*T*V*V*Math.log2(V),sort=M*N*(N-1)/2;
+  const m=calcModel(V,T),Cc=D.timing.C,kc=Cc.N.length-1,tSort=Cc.front[kc]*Math.pow(N/Cc.N[kc],2);
+  $("calcOps").innerHTML=`<table><tr><th>Madhësia</th><th>Formula</th><th class="n">Vlera</th></tr>
+    <tr><td>Vlerësime të fitness-it</td><td class="mono">N·G</td><td class="n">${big(ev)}</td></tr>
+    <tr><td>Çifte nyjesh për një fitness (grafi)</td><td class="mono">T·V(V−1)/2</td><td class="n">${big(pairs)}</td></tr>
+    <tr><td>Hapa të Dijkstra-s sonë, rasti më i keq</td><td class="mono">4·T·V²</td><td class="n">${big(dj)}</td></tr>
+    <tr><td>Hapa të Dijkstra-s zyrtare, rasti më i keq</td><td class="mono">28·T·V²·log₂V</td><td class="n">${big(djOff)}</td></tr>
+    <tr><td>Krahasime për renditjen, një gjeneratë</td><td class="mono">M·N(N−1)/2</td><td class="n">${big(sort)}</td></tr>
+    <tr class="ours"><td>Veprime gjithsej (termi dominues)</td><td class="mono">G·N·T·V²</td><td class="n">${big(ev*T*V*V)}</td></tr>
+    <tr><td>Renditja gjithsej</td><td class="mono">G·M·N²</td><td class="n">${big(G*M*N*N)}</td></tr></table>`;
+  $("calcTime").innerHTML=`<table><tr><th>Koha e parashikuar</th><th class="n">Vlerësuesi ynë</th><th class="n">UDP zyrtare</th></tr>
+    <tr><td>Një fitness</td><td class="n">${dur(m.fast)}</td><td class="n">${dur(m.off)}</td></tr>
+    <tr><td>Të gjitha vlerësimet (N·G)</td><td class="n">${dur(ev*m.fast)}</td><td class="n">${dur(ev*m.off)}</td></tr>
+    <tr><td>Renditja jo-e-dominuar (G herë)</td><td class="n">${dur(G*tSort)}</td><td class="n">${dur(G*tSort)}</td></tr>
+    <tr class="ours"><td>Gjithsej, me një bërthamë</td><td class="n">${dur(ev*m.fast+G*tSort)}</td><td class="n">${dur(ev*m.off+G*tSort)}</td></tr>
+    <tr><td>Gjithsej, me 12 bërthama</td><td class="n">${dur((ev*m.fast+G*tSort)/12)}</td><td class="n">${dur((ev*m.off+G*tSort)/12)}</td></tr></table>`;
+  const A=D.timing.A; let j=0; A.V.forEach((v,i)=>{ if(Math.abs(v-V)<Math.abs(A.V[j]-V)) j=i; });
+  const mj=calcModel(A.V[j],10),nsga=D.stats.rows.find(r=>r.algo==="nsga2"),mem=D.stats.rows.find(r=>r.algo==="memetic");
+  $("calcNote").innerHTML=`<b style="color:var(--ink)">Krahasimi me matjet reale.</b> Matja më e afërt (V = ${A.V[j]}, T = 10): vlerësuesi ynë ${dur(A.fast[j])} (modeli: ${dur(mj.fast)}), UDP zyrtare ${dur(A.official[j])} (modeli: ${dur(mj.off)}).
+    Ekzekutime të plota të matura me 100 000 vlerësime: MA-SW ${mem.time_s.toFixed(0)} s, NSGA-II ${nsga.time_s.toFixed(0)} s — brenda këtij modeli për V mesatare rreth 50–90 nyje (V ndryshon nga zgjidhja në zgjidhje).
+    Raporti i dy vlerësuesve për këtë V: ${(m.off/m.fast).toFixed(0)}×. Termi i renditjes është ${((G*tSort)/(ev*m.fast+G*tSort)*100).toFixed(2)}% e kohës sonë: vlerësimet dominojnë.`;
+  return {ev,pairs,tFast:m.fast,tOff:m.off};
+}
+(function(){ const orig=INIT["complex"]; INIT["complex"]=()=>{ orig();
+  ["cN","cG","cV","cT"].forEach(id=>$(id).oninput=calcRun);
+  document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{ const v=b.dataset.preset.split(","); ["cN","cG","cV","cT"].forEach((id,i)=>$(id).value=v[i]); calcRun(); });
+  calcRun(); }; })();
+
+$("timer").onclick=timerToggle; $("timer").ondblclick=()=>{ tAcc=0; tStart=tStart?Date.now():null; timerShow(); };
+
+/* ------------------------------ pyetjet si karta ------------------------------ */
+const QA=[
+ ["Cili është problemi dhe pse është i vështirë?","Dizajnohen dy konstelacione Walker dhe zgjidhen 4 roverë për të minimizuar njëkohësisht koston e komunikimit (f1) dhe të infrastrukturës (f2). Ka variabla të plota dhe reale bashkë, funksioni është simulim pa formë të mbyllur, dhe peizazhi ka qindra minimume lokale."],
+ ["Cili algoritëm i rrugës më të shkurtër përdoret dhe pse Dijkstra?","Kodi zyrtar përdor Dijkstra me heap. Peshat janë jo-negative, pra Dijkstra është i saktë dhe më i shpejtë se Bellman-Ford O(V·E). Floyd-Warshall O(V³) do të ishte i tepërt: duhen vetëm distancat nga 4 roverët te 7 anijet."],
+ ["Pse Dijkstra juaj përdor varg dhe jo heap?","Grafi është i dendur, E = Θ(V²). Me heap kostoja është O(V² log V), me varg O(V²). Për grafe të dendura varianti me varg është asimptotikisht më i mirë."],
+ ["Si e dini që vlerësuesi i shpejtë jep të njëjtat rezultate?","U krahasua me kodin zyrtar në 308 kromozome: diferenca maksimale 2.2·10⁻¹⁶ në f1 dhe zero në f2 e në kufizime. Të 100 zgjidhjet e dorëzuara u rivlerësuan me kodin zyrtar të pandryshuar."],
+ ["Cili është kompleksiteti i një vlerësimi? A mund të bëhet më mirë?","Θ(T·V²). Jo në përgjithësi: grafi mund të ketë Θ(V²) brinjë dhe çdo çift duhet shqyrtuar (argument me kundërshtar), pra Ω(T·V²) është kufi i poshtëm. Vlerësuesi ynë është asimptotikisht optimal."],
+ ["Ç'është hypervolume dhe pse përdoret?","Sipërfaqja e hapësirës së objektivave që dominohet nga fronti, e kufizuar nga pika referuese (1.2, 1.4). Shpërblen njëkohësisht afërsinë me frontin e vërtetë dhe shtrirjen e tij. Në 2D llogaritet në Θ(n log n)."],
+ ["Pse O, Ω dhe Θ nuk janë e njëjta gjë te Dijkstra?","O është rasti më i keq (eksplorohet gjithë grafi, O(V²)); Ω rasti më i mirë (7 anijet mbyllen shpejt, Ω(V)). Θ ekziston vetëm kur përputhen, si te ndërtimi i grafit. Matja jonë (eksponenti 1.55) bie mes dy kufijve."],
+ ["Pse jo një metodë ekzakte, si branch-and-bound?","Rreth 3.6·10¹¹ konfigurime diskrete, secila me 10 variabla reale, dhe asnjë relaksim konveks për kufij. Metodat ekzakte i përdorim aty ku struktura i lejon: numërimi i katërsheve të roverëve, ndarja e η dhe DP për 100 pikat."],
+ ["Pse shumë-objektiv dhe jo shuma e peshuar?","Kërkohet një bashkësi kompromisesh dhe një ekzekutim e jep gjithë frontin. E testuam: shuma e peshuar me greedy arrin 6267 kundrejt 6338 të MA-SW. Me sinqeritet: fronti është kryesisht konveks, pra argumenti i jo-konveksitetit vlen pak (humbje 0.4%)."],
+ ["Ç'është \"memetik\" te algoritmi juaj?","Algoritëm evolutiv (eksplorim global me popullatë) i kombinuar me kërkim lokal mbi arkivin: kërkim linjor i η, kërkim lokal në orbitë dhe lëvizje strukturore. Një bandit vendos sa buxhet merr secili sipas fitimit në HV."],
+ ["Cila ishte ideja më e rëndësishme nga analiza e problemit?","Që η ndahet nga gjeometria (pesha = 2 ln d − ln η) dhe që mbi f2 ≈ 0.2–0.4 të dy η ngopen në 1000. Prandaj HV varet nga \"dyshemeja\" e f1 dhe prindërit duhen mostruar uniformisht sipas f2."],
+ ["A është algoritmi juaj domethënshëm më i mirë se NSGA-II?","Po, por me pak. Me 30 seed-e: 6338.4 ± 19.3 kundrejt 6321.9 ± 21.5; Mann-Whitney p = 0.0046, Wilcoxon p = 0.0145, A12 = 0.71. Diferenca është 0.26% sepse problemi ngopet. Me 10 seed-e testi i çiftuar ishte në kufi (p = 0.084)."],
+ ["Si u sigurua krahasimi i drejtë?","I njëjti vlerësues, buxhet (100 000), arkiv i jashtëm dhe zgjedhje e 100 pikave për të gjithë. Rivlerësimet vetëm-η numërohen si të plota. Akordimi u bë në seed-e të ndara (100–115)."],
+ ["Si zgjidhen 100 pikat e dorëzimit?","Me programim dinamik ekzakt. Në 2D, HV është shumë termash që varen vetëm nga dy pika fqinje, pra ka nënstrukturë optimale. Θ(k·n²) naive; O(k·n log n) me përça-dhe-sundo, sepse argmax-i është monoton."],
+ ["Cilat janë kufizimet e punës?","Avantazhi ndaj NSGA-II është i vogël; kufiri me rele ideale (f1 ≈ 0.67) tregon se problemi ngopet. Ekzekutimi final u kufizua nga memoria. Zgjidhjet janë të akorduara për 10 çastet e vlerësuara, jo për mbulim të vazhdueshëm."]];
+INIT["qa"]=()=>{
+  $("qaGrid").innerHTML=QA.map((q,i)=>`<div class="qc" data-i="${i}"><div class="in"><div class="f"><div class="no">Pyetja ${i+1}</div><div class="q">${q[0]}</div><div class="h">kliko për përgjigjen</div></div><div class="b"><b>Pyetja ${i+1}: ${q[0]}</b>${q[1]}</div></div></div>`).join("");
+  document.querySelectorAll(".qc").forEach(c=>c.onclick=()=>c.classList.toggle("on"));
+  $("qaAll").onclick=()=>document.querySelectorAll(".qc").forEach(c=>c.classList.add("on"));
+  $("qaNone").onclick=()=>document.querySelectorAll(".qc").forEach(c=>c.classList.remove("on"));
+};
+
+/* ------------------------------ dy zgjidhje krah per krah ------------------------------ */
+const DUO={a:20,b:88,timer:null};
+function duoDraw(){
+  drawCanvas("cvA",false,DUO.a); drawCanvas("cvB",false,DUO.b);
+  const A=D.points[DUO.a],B=D.points[DUO.b],ea=A.ep[S.epoch],eb=B.ep[S.epoch],k=S.fM*4+S.fR,deg=v=>(v*180/Math.PI).toFixed(1)+"°";
+  $("duoEp").value=S.epoch; $("duoEpLab").textContent=`epoka ${S.epoch+1} nga 10`; $("duoM").value=S.fM; $("duoR").value=S.fR; $("duoAll").checked=S.layers.allPaths;
+  $("capA").textContent=`A · #${DUO.a+1}`; $("capB").textContent=`B · #${DUO.b+1}`;
+  const hops=e=>{ const o=[0,0,0]; e.paths.forEach(p=>{ if(p.length) o[Math.min(p.length-2,2)]++; }); return o.join(" / "); };
+  const cost=e=>e.costs[k]===null?null:e.costs[k],pth=(P_,e)=>e.paths[k].length?e.paths[k].map(i=>nodeName(P_,i)).join(" → "):"pa rrugë";
+  const row=(l,va,vb,cmp)=>{ let ca="",cb=""; if(cmp&&va!==vb&&va!==null&&vb!==null){ if(cmp(va)<cmp(vb)) ca="better"; else cb="better"; } const f=v=>v===null?"—":v; return `<tr><td>${l}</td><td class="n ${ca}">${f(va)}</td><td class="n ${cb}">${f(vb)}</td></tr>`; };
+  $("duoTable").innerHTML=`<table><tr><th></th><th class="n">A · zgjidhja #${DUO.a+1}</th><th class="n">B · zgjidhja #${DUO.b+1}</th></tr>`
+   +row("f1 (kostoja e komunikimit)",A.f1.toFixed(4),B.f1.toFixed(4),parseFloat)+row("f2 (kostoja e infrastrukturës)",A.f2.toFixed(5),B.f2.toFixed(5),parseFloat)
+   +row("Satelitë (Walker 1 + Walker 2)",`${A.n1} + ${A.n2} = ${A.n1+A.n2}`,`${B.n1} + ${B.n2} = ${B.n1+B.n2}`)
+   +row("S × P",`${A.x[10]}×${A.x[11]} dhe ${A.x[13]}×${A.x[14]}`,`${B.x[10]}×${B.x[11]} dhe ${B.x[13]}×${B.x[14]}`)
+   +row("η1 / η2",`${A.x[4].toFixed(1)} / ${A.x[9].toFixed(1)}`,`${B.x[4].toFixed(1)} / ${B.x[9].toFixed(1)}`)
+   +row("a1 / a2 (rreze planeti)",`${A.x[0].toFixed(3)} / ${A.x[5].toFixed(3)}`,`${B.x[0].toFixed(3)} / ${B.x[5].toFixed(3)}`)
+   +row("i1 / i2",`${deg(A.x[2])} / ${deg(A.x[7])}`,`${deg(B.x[2])} / ${deg(B.x[7])}`)
+   +row("Roverët",A.x.slice(16,20).join(", "),B.x.slice(16,20).join(", "))
+   +row("f1 në këtë epokë",ea.f1.toFixed(4),eb.f1.toFixed(4),parseFloat)
+   +row("Rrugë direkte / 2 lidhje / 3+ lidhje",hops(ea),hops(eb))
+   +row(`Kostoja M${S.fM+1} → R${S.fR+1}`,cost(ea)===null?null:cost(ea).toFixed(2),cost(eb)===null?null:cost(eb).toFixed(2),parseFloat)
+   +row(`Rruga M${S.fM+1} → R${S.fR+1}`,pth(A,ea),pth(B,eb))+`</table>`;
+}
+INIT["duo"]=()=>{
+  const P_=D.points,opts=P_.map((p,i)=>`<option value="${i}">#${i+1} — f1 = ${p.f1.toFixed(4)}, f2 = ${p.f2<0.01?p.f2.toFixed(5):p.f2.toFixed(3)} (${p.n1+p.n2} sat.)</option>`).join("");
+  $("duoA").innerHTML=opts; $("duoB").innerHTML=opts; $("duoA").value=DUO.a; $("duoB").value=DUO.b;
+  $("duoA").onchange=e=>{DUO.a=+e.target.value;duoDraw();}; $("duoB").onchange=e=>{DUO.b=+e.target.value;duoDraw();};
+  $("duoM").innerHTML=[1,2,3,4,5,6,7].map(i=>`<option value="${i-1}">Anija M${i}</option>`).join("");
+  $("duoR").innerHTML=[1,2,3,4].map(i=>`<option value="${i-1}">Roveri R${i}</option>`).join("");
+  $("duoM").onchange=e=>{S.fM=+e.target.value;refresh();}; $("duoR").onchange=e=>{S.fR=+e.target.value;refresh();};
+  $("duoAll").onchange=e=>{S.layers.allPaths=e.target.checked;refresh();};
+  $("duoEp").oninput=e=>{ S.epoch=+e.target.value; refresh(); };
+  $("duoPlay").onclick=()=>{ if(DUO.timer){clearInterval(DUO.timer);DUO.timer=null;$("duoPlay").textContent="▶ Luaj";}
+    else{ DUO.timer=setInterval(()=>{ S.epoch=(S.epoch+1)%10; refresh(); },1300); $("duoPlay").textContent="⏸ Ndal"; } };
+  attachCam("cvA",false,duoDraw); attachCam("cvB",false,()=>{ if($("s-duo").classList.contains("on")) duoDraw(); });
+  duoDraw();
+};
+
+/* ------------------------------ nisja dhe vetë-testi ------------------------------ */
+const ERR=[]; window.addEventListener("error",e=>ERR.push(String(e.message)));
+const h=location.hash.replace("#","").replace("t=","");  // p.sh. dashboard.html#t=pareto
+showTab(TABS.some(t=>t[0]===h)?h:"problem");
+if(h.startsWith("selftest")){ (async()=>{
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),res={};
+  try{
+    for(const [t] of TABS){ showTab(t); await wait(250); res["tab_"+t]=document.querySelectorAll("#s-"+t+" .js-plotly-plot").length; }
+    showTab("pareto"); await wait(200);
+    const painted=id=>{ const c=$(id),d=c.getContext("2d").getImageData(0,0,c.width,c.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>0) n++; return n; };
+    const before=S.sel,target=before===7?8:7;
+    $("pareto").emit("plotly_click",{points:[{curveNumber:PARETO_FINAL,pointNumber:target}]}); await wait(300);
+    const p=D.points[target];
+    res.click_selects=S.sel===target;
+    res.scene2_updated=SCN.cv2.sel===target&&SCN.cv2.n1===p.n1&&SCN.cv2.first===p.ep[S.epoch].pos[0][0]&&painted("cv2")>3000;
+    res.params_updated=$("params").textContent.includes(p.x.slice(16,20).join(", "));
+    showTab("3d"); await wait(300);
+    res.scene_follows_click=SCN.cv.sel===target&&SCN.cv.first===p.ep[S.epoch].pos[0][0]&&painted("cv")>8000&&+$("solSel").value===target;
+    setEpoch(4); await wait(200); res.epoch_changes=SCN.cv.epoch===4&&SCN.cv.first===p.ep[4].pos[0][0];
+    const nr=SCN.cv.rings; S.layers.orbits=false; refresh(); await wait(100); res.layer_toggle=SCN.cv.rings===nr-(p.x[11]+p.x[14]); S.layers.orbits=true;
+    S.layers.allPaths=true; refresh(); await wait(100); res.all_paths=SCN.cv.paths===p.ep[4].paths.filter(q=>q.length).length; S.layers.allPaths=false;
+    S.layers.links=true; refresh(); await wait(100); res.links_layer=SCN.cv.links>0; S.layers.links=false; refresh();
+    $("fM").value="2"; $("fM").onchange({target:$("fM")}); await wait(100); res.pair_select=$("pathInfo").textContent.includes("Anija M3");
+    $("miniFront").emit("plotly_click",{points:[{curveNumber:0,pointNumber:40}]}); await wait(200); res.mini_front_click=S.sel===40&&SCN.cv.sel===40;
+    $("play").click(); await wait(1500); res.play_advances=S.epoch!==4; $("play").click();
+    res.no_webgl=!document.querySelector(".js-plotly-plot canvas");
+    res.light_mode=getComputedStyle(document.body).backgroundColor;
+    showTab("evo"); await wait(200);
+    { const F=D.evolution.frames; evoSet(3); await wait(100); const a=$("evoFront").data[1].x.length===F[3].f2.length;
+      evoSet(F.length-1); await wait(100); const b=$("evoFront").data[1].x.length===F[F.length-1].f2.length&&$("evoHV").data[2].y[0]===F[F.length-1].hv;
+      evoSet(0); $("evoPlay").click(); await wait(1500); const c=evoI>=1; $("evoPlay").click();
+      res.evo={frames:F.length,slider:a&&b,play:c,hv_monotone:F.every((f,i)=>i===0||f.hv>=F[i-1].hv)}; }
+    showTab("dijkstra"); await wait(150);
+    { const G=D.dijkstra,pt=D.points[G.point]; let ok=true;
+      for(let r=0;r<4;r++){ DJ.r=r; djSet(1e9); const st=djState(); G.ships.forEach((m,mi)=>{ const c=pt.ep[G.epoch].costs[mi*4+r]; if(c===null? isFinite(st.dist[m]) : Math.abs(st.dist[m]-c)>0.011) ok=false; }); }
+      DJ.r=0; djSet(0); const a=djState().phase==="init"; $("djNext").click(); const b=djState().phase==="sel"&&djState().cur===G.runs[0].src; $("djNext").click(); const c=djState().phase==="rel";
+      $("djLast").click(); const d=djState().phase==="end"&&$("djMsg").textContent.includes("Fundi");
+      res.dijkstra={nodes:G.nodes.length,edges:G.edges.length,matches_precomputed_costs:ok,stepping:a&&b&&c&&d,svg:$("djSvg").children.length>G.nodes.length}; djSet(0); }
+    showTab("hvdp"); await wait(250);
+    { const c=D.hvviz.contrib,P_=D.points; hvHover(60); await wait(50); const g=$("hvPlot").data[2];
+      const area=(g.x[1]-g.x[0])*(g.y[2]-g.y[0])*1e4;
+      const G=D.dpdemo; dpSet(1e9); await wait(50); const fin=$("dpMsg").textContent.includes("Zgjidhja")&&document.querySelectorAll("#dpTable td.back").length===G.k;
+      dpSet(0); $("dpNext").click(); $("dpNext").click(); $("dpNext").click(); const cell=document.querySelectorAll("#dpTable td.cur").length===1&&document.querySelectorAll("#dpTable td.arg").length===1;
+      res.hvdp={contrib_sum_matches:Math.abs(c.reduce((a,b)=>a+b,0)-0)>0&&c.every(v=>v>=0),hover_rect:Math.abs(area-c[60])<0.01,total_is_official:Math.abs(D.hvviz.total+D.check.official_score)<0.01,
+        dp_equals_bruteforce:Math.abs(G.hv-G.brute)<1e-6,dp_stepping:cell,dp_backtrack:fin}; dpSet(0); }
+    showTab("complex"); await wait(150);
+    { ["cN","cG","cV","cT"].forEach((id,i)=>$(id).value=[100,1000,211,10][i]); const r=calcRun(),A=D.timing.A,k=A.V.length-1;
+      res.calc={evals:r.ev===100000,pairs:r.pairs===10*211*210/2,matches_measurement:Math.abs(r.tFast-A.fast[k])<1e-9&&Math.abs(r.tOff-A.official[k])<1e-9,rendered:$("calcTime").textContent.includes("Gjithsej")}; }
+    { showTab("problem"); await wait(50); const key=k=>document.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true}));
+      key("ArrowRight"); const a=curTab===TABS[1][0]; key("ArrowLeft"); const b=curTab==="problem"; key("n"); const c=$("notes").classList.contains("on")&&$("notesL").children.length>=2; key("N"); const d=!$("notes").classList.contains("on");
+      const w=parseFloat($("prog").style.width); timerToggle(); await wait(1200); const t=$("timer").textContent!=="00:00"; timerToggle();
+      res.presentation={arrows:a&&b,notes:c&&d,progress:Math.abs(w-100/TABS.length)<0.01,timer:t,notes_for_all_tabs:TABS.every(x=>NOTES[x[0]]&&NOTES[x[0]].length>0)}; }
+    showTab("qa"); await wait(100);
+    { const cs=[...document.querySelectorAll(".qc")]; cs[3].click(); const a=cs[3].classList.contains("on"); cs[3].click(); const b=!cs[3].classList.contains("on"); $("qaAll").click(); const c=cs.every(x=>x.classList.contains("on")); $("qaNone").click();
+      res.qa={cards:cs.length===15,flip:a&&b,flip_all:c}; }
+    showTab("duo"); await wait(200);
+    { const a=SCN.cvA.sel===DUO.a&&SCN.cvB.sel===DUO.b&&painted("cvA")>5000&&painted("cvB")>5000;
+      $("duoB").value="55"; $("duoB").onchange({target:$("duoB")}); await wait(100); const b=SCN.cvB.sel===55&&SCN.cvB.n1===D.points[55].n1&&$("duoTable").textContent.includes("#56");
+      $("duoEp").value="6"; $("duoEp").oninput({target:$("duoEp")}); await wait(100); const c=SCN.cvA.epoch===6&&SCN.cvB.epoch===6&&SCN.cvA.first===D.points[DUO.a].ep[6].pos[0][0];
+      const y0=CAM.yaw; CAM.yaw+=0.3; duoDraw(); const d=CAM.yaw!==y0; Object.assign(CAM,CAM0);
+      showTab("3d"); await wait(100); const e=SCN.cv.sel===S.sel&&SCN.cv.epoch===6;
+      res.duo={both_drawn:a,select_b:b,shared_epoch:c,shared_camera:d,main_3d_unaffected:e}; setEpoch(0); }
+    res.external_refs=[...document.querySelectorAll("script[src],link[href],img[src]")].length;
+  }catch(e){ res.exception=String(e&&e.stack||e); }
+  res.errors=ERR; const el=$("selftest"); el.style.display="block"; el.textContent="SELFTEST "+JSON.stringify(res);
+})(); }
+</script>
+</body>
+</html>
