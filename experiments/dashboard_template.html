@@ -112,22 +112,6 @@ header{position:sticky}
 .pbar{margin-left:auto;display:flex;gap:.6rem;align-items:center;color:var(--mute);font-size:.85rem}
 .pbar kbd{background:var(--surf2);border:1px solid var(--line);border-radius:.3rem;padding:0 .35rem;font-family:inherit;font-size:.8rem;color:var(--ink2)}
 #timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:1.05rem;cursor:pointer;min-width:3.6rem;text-align:right}
-#notes{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffdf3;border-top:3px solid var(--c4);box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:.8rem 1.4rem 1rem;max-height:38vh;overflow:auto}
-#notes.on{display:block}
-#notes h3{margin:0 0 .3rem;font-size:1.05rem}#notes ul{margin:.2rem 0;padding-left:1.2rem;font-size:1.05rem;color:var(--ink)}#notes li{margin:.2rem 0}
-#notes .x{position:absolute;right:1rem;top:.5rem;color:var(--mute);font-size:.85rem}
-.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-@media(max-width:1100px){.qgrid{grid-template-columns:1fr}}
-.qc{perspective:1400px;cursor:pointer;min-height:15.5rem}
-.qc .in{position:relative;width:100%;height:100%;min-height:15.5rem;transition:transform .45s;transform-style:preserve-3d}
-.qc.on .in{transform:rotateY(180deg)}
-.qc .f,.qc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:.8rem;border:1px solid var(--line);padding:1rem 1.1rem;overflow:auto}
-.qc .f{background:var(--surf);display:flex;flex-direction:column;justify-content:center}
-.qc .f .no{color:var(--c1);font-weight:700;font-size:.95rem;margin-bottom:.4rem}
-.qc .f .q{font-size:1.25rem;font-weight:650;line-height:1.3}
-.qc .f .h{color:var(--mute);font-size:.85rem;margin-top:.8rem}
-.qc .b{background:#eef4fd;border-color:#9ec5f4;transform:rotateY(180deg);font-size:1rem;color:var(--ink)}
-.qc .b b{display:block;color:var(--c1);font-size:.85rem;margin-bottom:.3rem}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media(max-width:1100px){.duo{grid-template-columns:1fr}}
 .duo .stage{height:52vh;min-height:430px}
@@ -139,7 +123,7 @@ td.better{color:var(--good);font-weight:700}
 <body>
 <header>
   <div class="brand"><h1>SpOC 2 · Konstelacionet për komunikime kuantike</h1><span>Dizajni dhe Analiza e Algoritmeve · FIEK · algoritmi MA-SW</span>
-    <div class="pbar"><span id="slideNo"></span><span><kbd>←</kbd> <kbd>→</kbd> seksionet · <kbd>N</kbd> shënimet · <kbd>F</kbd> ekran i plotë</span><span id="timer" title="kliko: nis / ndal · klikim i dyfishtë: zero">00:00</span></div></div>
+    <div class="pbar"><span id="slideNo"></span><span><kbd>←</kbd> <kbd>→</kbd> seksionet · <kbd>F</kbd> ekran i plotë</span><span id="timer" title="kliko: nis / ndal · klikim i dyfishtë: zero">00:00</span></div></div>
   <div id="prog"></div>
   <nav id="nav"></nav>
 </header>
@@ -388,13 +372,6 @@ td.better{color:var(--good);font-weight:700}
     </div>
   </div>
 </section>
-<div id="notes"><span class="x">shënimet e folësit · tasti N i mbyll</span><h3 id="notesT"></h3><ul id="notesL"></ul></div>
-<section id="s-qa">
-  <h2>Pyetjet e mundshme të profesorit</h2>
-  <p class="lead">15 pyetje me përgjigje të shkurtra. Kliko një kartë për ta kthyer.</p>
-  <div class="ctrl"><button class="btn" id="qaAll">Kthe të gjitha</button><button class="btn" id="qaNone">Mbyll të gjitha</button></div>
-  <div class="qgrid" id="qaGrid"></div>
-</section>
 <section id="s-duo">
   <h2>Dy zgjidhje krah për krah</h2>
   <p class="lead">Dy pika të frontit në të njëjtën epokë dhe me të njëjtën kamerë: çka blen kostoja më e lartë e infrastrukturës.</p>
@@ -441,29 +418,13 @@ function L(extra){ // paraqitja e perbashket e grafikeve 2D
 
 /* ------------------------------ gjendja ------------------------------ */
 const S = {sel: Math.round(D.points.length*0.62), epoch:0, layers:{orbits:true,shipOrbits:true,allPaths:false,links:false,sites:false,labels:true}, fM:0, fR:0, playing:null, inited:{}};
-const TABS = [["problem","Problemi"],["3d","Vizualizimi 3D"],["duo","Dy zgjidhje"],["pareto","Fronti Pareto"],["evo","Evolucioni"],["compare","Krahasimi"],["algo","MA-SW"],["dijkstra","Dijkstra"],["hvdp","HV dhe DP"],["complex","Kompleksiteti"],["space","Hapësira e kërkimit"],["final","Përfundimet"],["qa","Pyetjet"]];
+const TABS = [["problem","Problemi"],["3d","Vizualizimi 3D"],["duo","Dy zgjidhje"],["pareto","Fronti Pareto"],["evo","Evolucioni"],["compare","Krahasimi"],["algo","MA-SW"],["dijkstra","Dijkstra"],["hvdp","HV dhe DP"],["complex","Kompleksiteti"],["space","Hapësira e kërkimit"],["final","Përfundimet"]];
 let curTab = null;
 /* ------------------------------ modi i prezantimit ------------------------------ */
-const NOTES = {
- problem:["Dy konstelacione Walker lidhin 7 anije-amë me 4 roverë; 20 variabla, gjysma të plota.","Dy objektiva në konflikt: kostoja e komunikimit (rrugët më të shkurtra) dhe kostoja e infrastrukturës.","Vlerësimi: hypervolume ndaj pikës (1.2, 1.4), më së shumti 100 zgjidhje.","Gjithçka e nxjerrë nga kodi zyrtar; përshkrimi tekstual ka dy gabime."],
- "3d":["Trego një zgjidhje të vogël (18 satelitë) dhe luaj epokat: satelitët kërcejnë sepse epokat janë një vit larg.","Zgjidh një çift anije–rover: shumica e rrugëve kanë 2 lidhje.","Ndiz të 28 rrugët për të treguar se çdo çift duhet të jetë i lidhur në çdo epokë."],
- duo:["Krahaso një zgjidhje të lirë (pak satelitë, η e vogël) me një të shtrenjtë.","E njëjta gjeometri përshkon pjesën e majtë të frontit vetëm duke ndryshuar η.","Më shumë satelitë e ulin f1 vetëm pak: prandaj fronti është i sheshtë djathtas."],
- pareto:["100 pikat e dorëzuara; kliko një pikë për të parë konstelacionin.","Majtas (f2 e vogël) fronti bie logaritmikisht; djathtas është pothuaj i sheshtë.","Ndiz frontet e algoritmeve të tjera: dallimet janë të vogla, problemi ngopet."],
- evo:["Inicializimi i strukturuar jep menjëherë shumicën e HV-së (numri i saktë është poshtë grafikut).","Pjesa e majtë mbushet shpejt (kërkimi linjor i η); pjesa e sheshtë kërkon rinisje dhe lëvizje strukturore.","Shumica e buxhetit shkon për përqindjet e fundit: problemi ngopet."],
- compare:["I njëjti buxhet, vlerësues dhe arkiv për të gjithë; 10–30 seed-e.","MA-SW është i pari, por vetëm 0.26% mbi NSGA-II; domethënës me 30 seed-e.","Me 10 seed-e testi i çiftuar ishte në kufi: prandaj shtuam seed-e.","Greedy me shumë të peshuar është baseline çuditërisht i fortë."],
- algo:["Katër krahë, të zgjedhur sipas fitimit të matur në HV (bandit).","Ideja kyçe: η ndahet nga gjeometria, pra optimizohet me formulë të mbyllur.","Prindërit mostrohen uniformisht sipas f2: kjo e bëri algoritmin më të mirë se NSGA-II.","Versioni i parë doli baras me NSGA-II; e thuaj hapur."],
- dijkstra:["Grafi i vërtetë i një epoke: 29 nyje, rreth 200 brinjë.","Çdo hap: zgjidh nyjen më të afërt të pambyllur, pastaj relakso fqinjët.","Pse varg dhe jo heap: grafi është i dendur, O(V²) kundrejt O(V² log V).","Nga 4 roverët, jo 28 kërkime: grafi është i padrejtuar."],
- hvdp:["Hypervolume = sipërfaqja e dominuar; llogaritet në Θ(n log n).","Kontributi i një pike të vetme është i vogël: fronti është i dendur.","DP: nënstrukturë optimale, sepse çdo shkallë varet vetëm nga dy pika fqinje.","Θ(k·n²) naive; O(k·n log n) me përça-dhe-sundo falë monotonisë së argmax-it."],
- complex:["Një fitness është Θ(T·V²) dhe kjo është optimale: çdo çift duhet shqyrtuar.","O, Ω dhe Θ dallojnë te Dijkstra; përputhen te ndërtimi i grafit.","Eksponentët e matur përputhen me teorinë (2.07, 1.98, n log n).","Përdor kalkulatorin: me kodin zyrtar 100 000 vlerësime zgjasin ditë."],
- space:["Rreth 3.6·10¹¹ konfigurime diskrete, secila me 10 variabla reale.","Prerjet e mostruara tregojnë shumë minimume lokale; kjo motivon përdorimin e kërkimit heuristik.","Shuma e peshuar do të humbte vetëm 0.4%: argumenti i jo-konveksitetit është i dobët këtu."],
- final:["Rezultati i verifikuar me kodin zyrtar: 6433.14.","Shpejtësia e vlerësuesit ishte vendimtare; struktura e problemit më shumë se algoritmi.","Kufizimet: avantazh i vogël ndaj NSGA-II, problemi ngopet."],
- qa:["Kliko një kartë për ta parë përgjigjen.","Pyetjet më të mundshme: 5 (kompleksiteti i fitness-it), 9 (shuma e peshuar), 12 (a jeni më të mirë se NSGA-II)."]};
-let notesOn=false, tStart=null, tAcc=0, tTick=null;
-function toggleNotes(force){ notesOn=force===undefined?!notesOn:force; $("notes").classList.toggle("on",notesOn); presUpdate(); }
+let tStart=null, tAcc=0, tTick=null;
 function presUpdate(){
   const i=TABS.findIndex(t=>t[0]===curTab); if(i<0) return;
   $("prog").style.width=((i+1)/TABS.length*100)+"%"; $("slideNo").textContent=(i+1)+" / "+TABS.length;
-  $("notesT").textContent=TABS[i][1]; $("notesL").innerHTML=(NOTES[curTab]||["—"]).map(t=>`<li>${t}</li>`).join("");
 }
 function timerShow(){ const s=Math.floor((tAcc+(tStart?Date.now()-tStart:0))/1000); $("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
 function timerToggle(){ if(tStart){ tAcc+=Date.now()-tStart; tStart=null; clearInterval(tTick); } else { tStart=Date.now(); tTick=setInterval(timerShow,500); } timerShow(); }
@@ -485,7 +446,6 @@ document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey) return;
   if(e.key==="PageDown"||e.key==="ArrowRight"){ e.preventDefault(); showTab(TABS[Math.min(TABS.length-1,i+1)][0]); }
   else if(e.key==="PageUp"||e.key==="ArrowLeft"){ e.preventDefault(); showTab(TABS[Math.max(0,i-1)][0]); }
-  else if(e.key==="n"||e.key==="N"){ toggleNotes(); }
   else if(e.key==="f"||e.key==="F"){ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
 });
 
@@ -1065,30 +1025,6 @@ function calcRun(){
 
 $("timer").onclick=timerToggle; $("timer").ondblclick=()=>{ tAcc=0; tStart=tStart?Date.now():null; timerShow(); };
 
-/* ------------------------------ pyetjet si karta ------------------------------ */
-const QA=[
- ["Cili është problemi dhe pse është i vështirë?","Dizajnohen dy konstelacione Walker dhe zgjidhen 4 roverë për të minimizuar njëkohësisht koston e komunikimit (f1) dhe të infrastrukturës (f2). Ka variabla të plota dhe reale bashkë, funksioni është simulim pa formë të mbyllur, dhe peizazhi ka qindra minimume lokale."],
- ["Cili algoritëm i rrugës më të shkurtër përdoret dhe pse Dijkstra?","Kodi zyrtar përdor Dijkstra me heap. Peshat janë jo-negative, pra Dijkstra është i saktë dhe më i shpejtë se Bellman-Ford O(V·E). Floyd-Warshall O(V³) do të ishte i tepërt: duhen vetëm distancat nga 4 roverët te 7 anijet."],
- ["Pse Dijkstra juaj përdor varg dhe jo heap?","Grafi është i dendur, E = Θ(V²). Me heap kostoja është O(V² log V), me varg O(V²). Për grafe të dendura varianti me varg është asimptotikisht më i mirë."],
- ["Si e dini që vlerësuesi i shpejtë jep të njëjtat rezultate?","U krahasua me kodin zyrtar në 308 kromozome: diferenca maksimale 2.2·10⁻¹⁶ në f1 dhe zero në f2 e në kufizime. Të 100 zgjidhjet e dorëzuara u rivlerësuan me kodin zyrtar të pandryshuar."],
- ["Cili është kompleksiteti i një vlerësimi? A mund të bëhet më mirë?","Θ(T·V²). Jo në përgjithësi: grafi mund të ketë Θ(V²) brinjë dhe çdo çift duhet shqyrtuar (argument me kundërshtar), pra Ω(T·V²) është kufi i poshtëm. Vlerësuesi ynë është asimptotikisht optimal."],
- ["Ç'është hypervolume dhe pse përdoret?","Sipërfaqja e hapësirës së objektivave që dominohet nga fronti, e kufizuar nga pika referuese (1.2, 1.4). Shpërblen njëkohësisht afërsinë me frontin e vërtetë dhe shtrirjen e tij. Në 2D llogaritet në Θ(n log n)."],
- ["Pse O, Ω dhe Θ nuk janë e njëjta gjë te Dijkstra?","O është rasti më i keq (eksplorohet gjithë grafi, O(V²)); Ω rasti më i mirë (7 anijet mbyllen shpejt, Ω(V)). Θ ekziston vetëm kur përputhen, si te ndërtimi i grafit. Matja jonë (eksponenti 1.55) bie mes dy kufijve."],
- ["Pse jo një metodë ekzakte, si branch-and-bound?","Rreth 3.6·10¹¹ konfigurime diskrete, secila me 10 variabla reale, dhe asnjë relaksim konveks për kufij. Metodat ekzakte i përdorim aty ku struktura i lejon: numërimi i katërsheve të roverëve, ndarja e η dhe DP për 100 pikat."],
- ["Pse shumë-objektiv dhe jo shuma e peshuar?","Kërkohet një bashkësi kompromisesh dhe një ekzekutim e jep gjithë frontin. E testuam: shuma e peshuar me greedy arrin 6267 kundrejt 6338 të MA-SW. Me sinqeritet: fronti është kryesisht konveks, pra argumenti i jo-konveksitetit vlen pak (humbje 0.4%)."],
- ["Ç'është \"memetik\" te algoritmi juaj?","Algoritëm evolutiv (eksplorim global me popullatë) i kombinuar me kërkim lokal mbi arkivin: kërkim linjor i η, kërkim lokal në orbitë dhe lëvizje strukturore. Një bandit vendos sa buxhet merr secili sipas fitimit në HV."],
- ["Cila ishte ideja më e rëndësishme nga analiza e problemit?","Që η ndahet nga gjeometria (pesha = 2 ln d − ln η) dhe që mbi f2 ≈ 0.2–0.4 të dy η ngopen në 1000. Prandaj HV varet nga \"dyshemeja\" e f1 dhe prindërit duhen mostruar uniformisht sipas f2."],
- ["A është algoritmi juaj domethënshëm më i mirë se NSGA-II?","Po, por me pak. Me 30 seed-e: 6338.4 ± 19.3 kundrejt 6321.9 ± 21.5; Mann-Whitney p = 0.0046, Wilcoxon p = 0.0145, A12 = 0.71. Diferenca është 0.26% sepse problemi ngopet. Me 10 seed-e testi i çiftuar ishte në kufi (p = 0.084)."],
- ["Si u sigurua krahasimi i drejtë?","I njëjti vlerësues, buxhet (100 000), arkiv i jashtëm dhe zgjedhje e 100 pikave për të gjithë. Rivlerësimet vetëm-η numërohen si të plota. Akordimi u bë në seed-e të ndara (100–115)."],
- ["Si zgjidhen 100 pikat e dorëzimit?","Me programim dinamik ekzakt. Në 2D, HV është shumë termash që varen vetëm nga dy pika fqinje, pra ka nënstrukturë optimale. Θ(k·n²) naive; O(k·n log n) me përça-dhe-sundo, sepse argmax-i është monoton."],
- ["Cilat janë kufizimet e punës?","Avantazhi ndaj NSGA-II është i vogël; kufiri me rele ideale (f1 ≈ 0.67) tregon se problemi ngopet. Ekzekutimi final u kufizua nga memoria. Zgjidhjet janë të akorduara për 10 çastet e vlerësuara, jo për mbulim të vazhdueshëm."]];
-INIT["qa"]=()=>{
-  $("qaGrid").innerHTML=QA.map((q,i)=>`<div class="qc" data-i="${i}"><div class="in"><div class="f"><div class="no">Pyetja ${i+1}</div><div class="q">${q[0]}</div><div class="h">kliko për përgjigjen</div></div><div class="b"><b>Pyetja ${i+1}: ${q[0]}</b>${q[1]}</div></div></div>`).join("");
-  document.querySelectorAll(".qc").forEach(c=>c.onclick=()=>c.classList.toggle("on"));
-  $("qaAll").onclick=()=>document.querySelectorAll(".qc").forEach(c=>c.classList.add("on"));
-  $("qaNone").onclick=()=>document.querySelectorAll(".qc").forEach(c=>c.classList.remove("on"));
-};
-
 /* ------------------------------ dy zgjidhje krah per krah ------------------------------ */
 const DUO={a:20,b:88,timer:null};
 function duoDraw(){
@@ -1175,13 +1111,19 @@ if(h.startsWith("selftest")){ (async()=>{
     showTab("complex"); await wait(150);
     { ["cN","cG","cV","cT"].forEach((id,i)=>$(id).value=[100,1000,211,10][i]); const r=calcRun(),A=D.timing.A,k=A.V.length-1;
       res.calc={evals:r.ev===100000,pairs:r.pairs===10*211*210/2,matches_measurement:Math.abs(r.tFast-A.fast[k])<1e-9&&Math.abs(r.tOff-A.official[k])<1e-9,rendered:$("calcTime").textContent.includes("Gjithsej")}; }
-    { showTab("problem"); await wait(50); const key=k=>document.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true}));
-      key("ArrowRight"); const a=curTab===TABS[1][0]; key("ArrowLeft"); const b=curTab==="problem"; key("n"); const c=$("notes").classList.contains("on")&&$("notesL").children.length>=2; key("N"); const d=!$("notes").classList.contains("on");
-      const w=parseFloat($("prog").style.width); timerToggle(); await wait(1200); const t=$("timer").textContent!=="00:00"; timerToggle();
-      res.presentation={arrows:a&&b,notes:c&&d,progress:Math.abs(w-100/TABS.length)<0.01,timer:t,notes_for_all_tabs:TABS.every(x=>NOTES[x[0]]&&NOTES[x[0]].length>0)}; }
-    showTab("qa"); await wait(100);
-    { const cs=[...document.querySelectorAll(".qc")]; cs[3].click(); const a=cs[3].classList.contains("on"); cs[3].click(); const b=!cs[3].classList.contains("on"); $("qaAll").click(); const c=cs.every(x=>x.classList.contains("on")); $("qaNone").click();
-      res.qa={cards:cs.length===15,flip:a&&b,flip_all:c}; }
+    {
+      showTab("problem"); await wait(50);
+      const key=k=>document.dispatchEvent(
+        new KeyboardEvent("keydown",{key:k,bubbles:true})
+      );
+      key("ArrowRight"); const forward=curTab===TABS[1][0];
+      key("ArrowLeft"); const back=curTab==="problem";
+      const width=parseFloat($("prog").style.width);
+      res.navigation={
+        arrows:forward&&back,
+        progress:Math.abs(width-100/TABS.length)<0.01
+      };
+    }
     showTab("duo"); await wait(200);
     { const a=SCN.cvA.sel===DUO.a&&SCN.cvB.sel===DUO.b&&painted("cvA")>5000&&painted("cvB")>5000;
       $("duoB").value="55"; $("duoB").onchange({target:$("duoB")}); await wait(100); const b=SCN.cvB.sel===55&&SCN.cvB.n1===D.points[55].n1&&$("duoTable").textContent.includes("#56");
