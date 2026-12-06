@@ -1,0 +1,13 @@
+[2026-11-20 10:08] FILLIMI  HV(arkivi)=6438.17  HV(100)=6433.14  synimi=6466.65
+[2026-11-20 10:11] raundi 1  2.5 min  vlerësime=421,394  HV(arkivi)=6438.39 (+0.21)  HV(100)=6433.40 (+0.26)  pika=23492  fitimi sipas metodës: cma +0.20, struct +0.00, eta +0.21, rover +0.00
+[2026-11-20 10:13] raundi 2  1.7 min  vlerësime=308,980  HV(arkivi)=6438.43 (+0.04)  HV(100)=6433.45 (+0.05)  pika=23454  fitimi sipas metodës: cma +0.04, struct +0.00, eta +0.04, rover +0.00
+[2026-11-20 10:13] PERFUNDOI pas 2 raundesh.
+[2026-11-20 10:14] raundi 3  1.0 min  vlerësime=133,631  HV(arkivi)=6438.44 (+0.01)  HV(100)=6433.46 (+0.02)  pika=23440  fitimi sipas metodës: cma +0.01, struct +0.00, eta +0.01, rover +0.00
+[2026-11-20 10:15] raundi 4  1.0 min  vlerësime=138,491  HV(arkivi)=6438.44 (+0.00)  HV(100)=6433.47 (+0.01)  pika=23413  fitimi sipas metodës: cma +0.00, struct +0.00, eta +0.00, rover +0.00
+[2026-11-20 10:15] PERFUNDOI pas 4 raundesh.
+[2026-11-20 21:08] raundi 5  2.6 min  vlerësime=40,700  HV(arkivi)=6438.44 (+0.00)  HV(100)=6433.47 (+0.00)  pika=23413  fitimi sipas metodës: cma +0.00, struct +0.00, eta +0.00, rover +0.00, sstruct +0.00
+[2026-11-20 21:08] PERFUNDOI pas 5 raundesh.
+[2026-11-20 21:57] raundi 6 (masw)  3.0 min  vlerësime=361,245  HV(arkivi)=6438.69 (+0.24)  HV(100)=6433.59 (+0.12)  pika=38853  fitimi sipas metodës: masw +0.24
+[2026-11-20 21:57] PERFUNDOI pas 6 raundesh.
+[2026-11-20 22:01] raundi 7 (masw)  2.9 min  vlerësime=299,824  HV(arkivi)=6438.74 (+0.05)  HV(100)=6433.79 (+0.20)  pika=3000  fitimi sipas metodës: masw +0.16
+[2026-11-20 22:01] PERFUNDOI pas 7 raundesh.
