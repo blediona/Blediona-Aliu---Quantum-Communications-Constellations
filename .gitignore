@@ -8,3 +8,6 @@ results/tables/*
 env/
 tools/micromamba.exe
 tools/mamba_root/
+!results/runs/
+results/runs/*
+!results/runs/*.json
