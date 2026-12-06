@@ -11,3 +11,10 @@ tools/mamba_root/
 !results/runs/
 results/runs/*
 !results/runs/*.json
+!results/tables/summary.md
+!results/tables/summary.json
+!results/figures/
+results/figures/*
+!results/figures/boxplot_hv.png
+!results/figures/convergence_hv.png
+!results/figures/pareto_fronts.png
