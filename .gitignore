@@ -18,3 +18,5 @@ results/figures/*
 !results/figures/boxplot_hv.png
 !results/figures/convergence_hv.png
 !results/figures/pareto_fronts.png
+!results/tables/timing.json
+!results/figures/timing_scaling.png
