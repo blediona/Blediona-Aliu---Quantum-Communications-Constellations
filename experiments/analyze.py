@@ -244,11 +244,17 @@ def fig_final(final_state):
     F = np.array(final_state["F"])
     hv_all = hv2d(F)
     hv100, sel = select_subset(F, 100)
-    # pikat "e mbeshtetura" = kulmet e mbeshtjelleses konvekse te poshtme: te vetmet qe i gjen shuma e peshuar
+    # Kulmet e mbeshtjelleses konvekse te poshtme te frontit.
+    # Pikat kolineare ndermjet kulmeve nuk perfshihen ne numerim.
     P = F[nondominated_sorted(F)]
     hull = []
     for p in P:
-        while len(hull) >= 2 and np.cross(hull[-1] - hull[-2], p - hull[-2]) <= 0:
+        while len(hull) >= 2:
+            a = hull[-1] - hull[-2]
+            b = p - hull[-2]
+            cross = a[0] * b[1] - a[1] * b[0]
+            if cross > 0:
+                break
             hull.pop()
         hull.append(p)
     hull = np.array(hull)
@@ -257,9 +263,9 @@ def fig_final(final_state):
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
     ax = axes[0]
     ax.step(F[:, 1], F[:, 0], where="pre", color="#9ec5f4", linewidth=1.2, label=f"arkivi ({len(F)} pika)")
-    ax.scatter(F[sel, 1], F[sel, 0], s=16, color="#2a78d6", zorder=4, label="100 pikat e dorëzuara (DP)")
+    ax.scatter(F[sel, 1], F[sel, 0], s=16, color="#2a78d6", zorder=4, label="100 pika të zgjedhura nga arkivi (DP)")
     ax.scatter(hull[:, 1], hull[:, 0], s=30, facecolor="none", edgecolor="#eb6834", linewidth=0.8, zorder=3,
-               label=f"pikat e arritshme me shumë të peshuar ({len(hull)})")
+               label=f"kulmet e mbështjellëses së poshtme ({len(hull)})")
     ax.set_xscale("log"); ax.set_xlabel("f2 (shkallë log)"); ax.set_ylabel("f1")
     ax.set_title("Fronti final Pareto"); ax.legend(fontsize=8)
     ax = axes[1]
