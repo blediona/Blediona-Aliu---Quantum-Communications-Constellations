@@ -28,3 +28,5 @@ results/final/*
 !results/submission.json
 !results/tables/submission_check.json
 !results/tables/submission_verification.json
+!results/tables/structure_test_0.5.json
+!results/tables/structure_test_1.14.json
