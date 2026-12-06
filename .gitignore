@@ -23,3 +23,5 @@ results/figures/*
 !results/final/
 results/final/*
 !results/final/archive.json
+!results/tables/landscape.json
+!results/figures/landscape.png
