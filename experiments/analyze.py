@@ -288,7 +288,9 @@ if __name__ == "__main__":
     os.makedirs(FIG, exist_ok=True)
     os.makedirs(TAB, exist_ok=True)
     final_sel = None
-    fp = os.path.join(ROOT, "results", "final", "archive.json")
+    fp = os.path.join(ROOT, "results", "final", "current_archive.json")
+    if not os.path.exists(fp):
+        fp = os.path.join(ROOT, "results", "final", "archive.json")
     if os.path.exists(fp):
         final_sel = fig_final(json.load(open(fp)))
     runs = load_runs()

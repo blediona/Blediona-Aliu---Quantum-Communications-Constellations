@@ -4,9 +4,9 @@
  "within_bounds": true,
  "integers_ok": true,
  "n_feasible": 100,
- "official_score": -6433.1420224028125,
- "hv_x10000": 6433.1420224028125,
+ "official_score": -6442.042751302678,
+ "hv_x10000": 6442.042751302678,
  "max_rover_constraint": -792.1856147527146,
- "max_sat_constraint": -90.53898790722315,
+ "max_sat_constraint": -465.71566881779256,
  "n_dominating_ref": 100
 }

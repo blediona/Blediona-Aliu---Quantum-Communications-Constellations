@@ -134,7 +134,11 @@ def main():
     print("pikat:", len(data["points"]))
 
     # ---- arkivi final dhe ekzekutimi me ishuj ------------------------------
-    st = json.load(open(os.path.join(ROOT, "results", "final", "archive.json")))
+    archive_path = os.path.join(ROOT, "results", "final", "current_archive.json")
+    if not os.path.exists(archive_path):
+        archive_path = os.path.join(ROOT, "results", "final", "archive.json")
+    with open(archive_path, encoding="utf-8") as fh:
+        st = json.load(fh)
     F = np.array(st["F"])
     P = F[nondominated_sorted(F)]
     keep = np.unique(np.round(np.linspace(0, len(P) - 1, 700)).astype(int))
