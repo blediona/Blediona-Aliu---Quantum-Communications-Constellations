@@ -39,3 +39,14 @@ results/refinement/*
 !results/refinement/archive.json
 !results/refinement/best100.json
 !results/refinement/log.txt
+!results/refinement_10h/
+results/refinement_10h/*
+!results/refinement_10h/archive.json
+!results/refinement_10h/best100.json
+!results/refinement_10h/baseline_best100.json
+!results/refinement_10h/baseline_validation.json
+!results/refinement_10h/run_config.json
+!results/refinement_10h/execution.json
+!results/refinement_10h/log.txt
+!results/refinement_10h/candidate_submission.json
+!results/refinement_10h/validation.json
