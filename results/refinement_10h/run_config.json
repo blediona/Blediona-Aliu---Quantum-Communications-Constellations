@@ -1,0 +1,11 @@
+{
+  "hours": 10,
+  "procs": 2,
+  "round_min": 10,
+  "n_cands": 100,
+  "max_archive": 6000,
+  "mode": "masw",
+  "initial_round": 10,
+  "initial_evals": 3126507,
+  "baseline_official_score": -6434.922387973795
+}
