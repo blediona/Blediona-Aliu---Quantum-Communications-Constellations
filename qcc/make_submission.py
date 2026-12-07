@@ -21,7 +21,10 @@ from .official import OFFICIAL_DIR, ROOT, official_score, official_udp
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--archive", default=os.path.join(ROOT, "results", "final", "archive.json"))
+    default_archive = os.path.join(ROOT, "results", "final", "current_archive.json")
+    if not os.path.exists(default_archive):
+        default_archive = os.path.join(ROOT, "results", "final", "archive.json")
+    ap.add_argument("--archive", default=default_archive)
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "submission.json"))
     a = ap.parse_args()
     st = json.load(open(a.archive))

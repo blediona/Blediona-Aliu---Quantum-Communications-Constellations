@@ -50,3 +50,4 @@ results/refinement_10h/*
 !results/refinement_10h/log.txt
 !results/refinement_10h/candidate_submission.json
 !results/refinement_10h/validation.json
+!results/final/current_archive.json

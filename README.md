@@ -59,14 +59,33 @@ kufijtë e këtij krahasimi duhen interpretuar për protokollin e testuar.
 Fajlli i përgatitur për dorëzim përmban **100 zgjidhje fizibile**,
 të rivlerësuara me kodin zyrtar:
 
-- **Pikëzimi zyrtar:** afërsisht −6433.1420224.
-- **HV × 10000:** afërsisht 6433.1420224.
+- **Pikëzimi zyrtar:** −6442.042751302678.
+- **HV × 10000:** 6442.042751302678.
+
+Rezultati përfundimtar u përditësua pas një kërkimi shtesë me
+afat 10-orësh, me dy procese MA-SW dhe vazhdim nga arkivi ekzistues.
+
+Ekzekutimi zgjati rreth 10.00044 orë dhe kreu 36,224,336 vlerësime
+të reja në 59 raunde. Hypervolume-i i kandidatit u rrit nga
+6434.922387973795 në 6442.042751302678, në shkallën HV × 10000.
+
+Të 100 zgjidhjet u rivlerësuan me kodin zyrtar.
+
+- [Konfigurimi](results/refinement_10h/run_config.json)
+- [Koha reale](results/refinement_10h/execution.json)
+- [Verifikimi i kandidatit](results/refinement_10h/validation.json)
+
+Arkivi fillestar ruhet në `results/final/archive.json`.
+Analiza dhe dashboard-i përdorin `results/final/current_archive.json`
+për rezultatin aktual dhe historinë kumulative të kërkimit.
 
 [Fajlli i dorëzimit](results/submission.json) ·
 [Verifikimi zyrtar](results/tables/submission_verification.json)
 
-Rezultatet shtesë në `results/refinement` janë eksperiment i
-veçantë dhe nuk e zëvendësojnë automatikisht fajllin e dorëzimit.
+`results/refinement` ruan eksperimentin paraprak të përmirësimit.
+Rezultatet e ekzekutimit 10-orësh ruhen në `results/refinement_10h`;
+kandidati i verifikuar nga ky ekzekutim është vendosur në
+`results/submission.json`.
 
 ## Struktura
 
@@ -83,6 +102,7 @@ results/tables/            Statistikat dhe raportet e verifikimit
 results/figures/           Grafikët
 report/dashboard.html      Dashboard-i i gjeneruar
 tools/vendor/              Biblioteka JavaScript e dashboard-it
+results/refinement_10h/    Ekzekutimi 10-orësh dhe kandidati i verifikuar
 ```
 
 ## Mjedisi i ekzekutimit
